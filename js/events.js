@@ -111,7 +111,14 @@ document.addEventListener('click', (event) => {
   if (deleteOrderBtn) deleteOrder(deleteOrderBtn.dataset.deleteOrderId || document.querySelector('#order-form [name="id"]').value);
 
   const filter = event.target.closest('[data-filter]');
-  if (filter) { document.querySelectorAll('[data-filter]').forEach((button) => button.classList.remove('active')); filter.classList.add('active'); renderBoard(filter.dataset.filter); }
+  if (filter) {
+    document.querySelectorAll('[data-filter]').forEach((button) => {
+      const isActive = button === filter;
+      button.classList.toggle('active', isActive);
+      button.setAttribute('aria-pressed', String(isActive));
+    });
+    renderBoard(filter.dataset.filter);
+  }
 });
 
 document.addEventListener('click', (event) => {

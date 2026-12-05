@@ -84,11 +84,13 @@
 #view-pedidos .board-card.status-preparacion { border-top-color: var(--info-ink); background: var(--info-surface); }
 #view-pedidos .board-card.status-listo { border-top-color: var(--sage); background: var(--mint); }
 #view-pedidos .board-card.status-listo .order-items { color: var(--sage); text-decoration: line-through; text-decoration-thickness: 1px; }
-#view-pedidos .board-card:hover {
-  transform: none;
-  border-color: var(--ink);
-  border-top-color: var(--coral);
-  box-shadow: 0 3px 0 var(--line);
+@media (hover: hover) {
+  #view-pedidos .board-card:hover {
+    transform: none;
+    border-color: var(--ink);
+    border-top-color: var(--coral);
+    box-shadow: 0 3px 0 var(--line);
+  }
 }
 #view-pedidos .board-card-top { align-items: center; gap: 8px; color: var(--ink); }
 #view-pedidos .ticket-service-group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
@@ -215,7 +217,9 @@
 #view-pedidos .payment-status.paid { color: var(--success-ink); background: var(--success-surface); }
 #view-pedidos .payment-status.unpaid { color: var(--warning-ink); background: var(--warning-surface); }
 #view-pedidos .check-button { padding: 9px 10px; min-height: 36px; background: var(--ink); color: var(--panel); border-radius: 4px; font-size: 11px; }
-#view-pedidos .check-button:hover { background: var(--coral-dark); transform: none; }
+@media (hover: hover) {
+  #view-pedidos .check-button:hover { background: var(--coral-dark); transform: none; }
+}
 #view-pedidos .empty-column { margin: 0; padding: 28px 16px; border: 1px dashed var(--line); color: var(--muted); text-align: center; font-size: 13px; border-radius: 6px; }
 /* Listos apilados en tira mini: solo número + nombre, lo demás al detalle. */
 #view-pedidos .board-card.listo-mini { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 7px 8px; margin-bottom: 6px; }
@@ -253,7 +257,9 @@
   box-shadow: none;
   transition: border-color 150ms ease;
 }
-#view-menu .menu-item-card:hover { transform: none; box-shadow: none; border-color: var(--control-line); }
+@media (hover: hover) {
+  #view-menu .menu-item-card:hover { transform: none; box-shadow: none; border-color: var(--control-line); }
+}
 #view-menu .menu-visual { height: 100%; min-height: 216px; border-right: 1px solid var(--line); }
 #view-menu .food-art { transform: scale(.63); }
 #view-menu .drink-art { transform: rotate(-7deg) scale(.72); }
@@ -309,12 +315,13 @@
 #order-modal .order-notes .order-details-content { grid-column: 1 / -1; }
 #order-modal .order-category-filters { gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
 #order-modal .order-category-filters button { min-height: 42px; border-radius: 8px; padding: 8px 16px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 12px; font-weight: 750; transition: background-color 150ms ease, color 150ms ease, transform 150ms ease, border-color 150ms ease; }
-#order-modal .order-category-filters button:hover { color: var(--ink); background: var(--paper); border-color: var(--line); }
+@media (hover: hover) {
+  #order-modal .order-category-filters button:hover { color: var(--ink); background: var(--paper); border-color: var(--line); }
+}
 #order-modal .order-category-filters button:active { transform: scale(.96); }
-#order-modal .order-category-filters button.active { color: var(--panel); background: var(--coral); border-color: var(--coral); box-shadow: 0 4px 10px rgb(185 47 36 / 22%); }
+#order-modal .order-category-filters button.active { color: #fffdf8; background: var(--coral-action); border-color: var(--coral-action); box-shadow: 0 4px 10px rgb(185 47 36 / 22%); }
 #order-modal .order-catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-content: start; }
 #order-modal .order-product-card { position: relative; border-radius: 10px; gap: 9px; background: var(--panel); border-color: var(--line); min-width: 0; padding-bottom: 14px; transition: transform 160ms ease, border-color 150ms ease, box-shadow 150ms ease; }
-#order-modal .order-product-card:hover { border-color: var(--coral); box-shadow: 0 8px 18px rgb(32 38 34 / 12%); transform: translateY(-2px); }
 #order-modal .order-product-card:active { background: var(--coral-soft); transform: scale(.94); border-color: var(--coral); }
 #order-modal .order-product-card::after { position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid transparent; pointer-events: none; }
 #order-modal .order-product-card[data-kind="dish"]::after { content: 'Plato'; background: var(--coral-soft); color: var(--coral-dark); border-color: #e9c2b5; }
@@ -327,8 +334,7 @@
 #order-modal .order-product-card .drink-art { transform: translate(-50%, -50%) scale(.5); }
 #order-modal .order-product-card.has-selection { border-color: var(--coral); background: linear-gradient(180deg, var(--panel) 0%, var(--coral-soft) 100%); box-shadow: inset 0 0 0 1px var(--coral), 0 5px 14px rgb(185 47 36 / 10%); }
 #order-modal .order-product-card.is-adding { animation: catalogAdd .5s cubic-bezier(.2,.8,.2,1); }
-#order-modal .order-product-card.has-selection .order-card-add { background: var(--coral); color: #fff; }
-#order-modal .order-product-card:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+#order-modal .order-product-card.has-selection .order-card-add { background: var(--coral-action); color: #fff; }
 #order-modal .order-product-card[data-kind="drink"] { background: #eaf4f2; border-color: #9fc8c1; }
 #order-modal .order-product-card[data-kind="drink"] .menu-visual { background: #d9ece8; }
 #order-modal .order-product-card[data-kind="drink"] .order-card-name { color: #245c58; }
@@ -336,20 +342,22 @@
 #order-modal .order-product-card[data-kind="drink"] .order-card-add { color: #176b64; background: #c5e4de; }
 #order-modal .order-product-card[data-kind="drink"] { background: linear-gradient(180deg, #eaf4f2 0%, #d7ece8 100%); }
 #order-modal .order-product-card[data-kind="drink"] .menu-visual { background: #c9e6e1; }
-#order-modal .order-card-count { position: absolute; top: 8px; right: 8px; z-index: 3; display: grid; place-items: center; min-width: 27px; height: 27px; padding: 0 7px; border-radius: 999px; background: var(--coral); color: #fff; font-size: 12px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 3px 8px rgb(32 38 34 / 20%); }
+#order-modal .order-card-count { position: absolute; top: 8px; right: 8px; z-index: 3; display: grid; place-items: center; min-width: 27px; height: 27px; padding: 0 7px; border-radius: 999px; background: var(--coral-action); color: #fff; font-size: 12px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 3px 8px rgb(32 38 34 / 20%); pointer-events: none; }
 #order-modal .order-card-remove { position: absolute; right: 40px; top: 7px; z-index: 4; width: 24px; height: 24px; }
 #order-modal .order-card-price { align-items: center; }
 #order-modal .order-card-name { min-height: 34px; padding-right: 14px; font-size: 14px; line-height: 1.25; letter-spacing: -.01em; }
 #order-modal .order-card-price { align-items: center; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
 #order-modal .order-card-add, #order-modal .order-card-remove { width: 32px; height: 32px; border-radius: 8px; transition: background-color 150ms ease, color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
-#order-modal .order-card-add:hover, #order-modal .order-card-remove:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgb(32 38 34 / 16%); }
+@media (hover: hover) {
+  #order-modal .order-card-add:hover, #order-modal .order-card-remove:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgb(32 38 34 / 16%); }
+}
 #order-modal .order-card-price > span { width: 23px; height: 23px; display: grid; place-items: center; background: var(--coral-soft); border-radius: 4px; flex-shrink: 0; font-size: 17px; }
 #order-modal .order-catalog-hint { font-size: 11px; }
 #order-modal .comanda-title { font-family: var(--font-body, inherit); font-size: 17px; letter-spacing: -.02em; margin: 4px 0 0; padding: 0 0 12px; border-bottom: 2px solid var(--ink); }
 #order-modal .selected-order-items { gap: 6px; margin-top: 0; align-content: start; }
-#order-modal .selected-order-items:empty { min-height: 58px; }
-#order-modal .selected-order-items:empty::before { content: 'Toca un plato para empezar tu pedido.'; display: block; padding: 18px 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
-#order-modal .selected-order-item:has(.selected-order-quantity) { min-width: 0; grid-template-columns: minmax(0, 1fr) 86px 88px 44px; padding: 8px 9px; min-height: 48px; border-radius: 6px; border-color: var(--line); background: var(--panel); gap: 10px; }
+#order-modal .selected-order-items:empty { display: grid; place-items: center; min-height: 104px; padding: 8px; border: 1px dashed var(--line); border-radius: 10px; background: var(--paper); }
+#order-modal .selected-order-items:empty::before { content: 'Añade productos con el botón +.'; display: block; width: 100%; box-sizing: border-box; padding: 18px 12px; color: var(--muted); font-size: 13px; line-height: 1.6; text-align: center; }
+#order-modal .selected-order-item:has(.selected-order-quantity) { min-width: 0; grid-template-areas: "label label label" "quantity total remove" "options options options"; grid-template-columns: 86px minmax(0, 1fr) 44px; grid-auto-rows: min-content; padding: 12px; min-height: 48px; border-radius: 10px; border-color: var(--line); background: var(--panel); gap: 8px; }
 #order-modal .selected-order-item.is-dish { border-left: 3px solid var(--coral); }
 #order-modal .selected-order-item.is-drink { border-left: 3px solid var(--info-ink); }
 #order-modal .selected-order-item.is-extra { border-left: 3px solid var(--gold); }
@@ -362,7 +370,7 @@
 #order-modal .is-dish .line-kind { background: var(--coral-soft); color: var(--coral-dark); border-color: #e9c2b5; }
 #order-modal .is-drink .line-kind { background: var(--info-surface); color: var(--info-ink); border-color: var(--info-line); }
 #order-modal .is-extra .line-kind { background: var(--gold-soft); color: var(--gold-dark); border-color: var(--line-gold); }
-#order-modal .line-total { grid-column: 3; grid-row: 1; align-self: center; justify-self: stretch; width: 88px; min-width: 0; text-align: right; font-size: 13px; font-weight: 800; color: var(--coral-dark); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#order-modal .line-total { grid-area: total; align-self: center; justify-self: end; width: auto; min-width: 0; text-align: right; font-size: 13px; font-weight: 800; color: var(--coral-dark); white-space: nowrap; font-variant-numeric: tabular-nums; }
 #order-modal .selected-order-item.is-drink .line-total { color: #21736c; }
 #order-modal .selected-order-item > .remove-order-item { justify-self: end; }
 @media (prefers-reduced-motion: reduce) {
@@ -374,28 +382,34 @@
   #order-modal .order-total-box strong.total-updated { animation: none; }
   #order-modal .selected-order-item > .remove-order-item { transition: none; }
 }
-#order-modal .selected-order-item .selected-order-label { grid-column: 1; font-size: 12px; font-weight: 700; line-height: 1.25; }
-#order-modal .selected-order-item .line-name { min-width: 0; overflow-wrap: anywhere; }
-#order-modal .selected-order-item .quantity-stepper { grid-column: 2; grid-row: 1; }
+#order-modal .selected-order-item .selected-order-label { grid-area: label; min-width: 0; font-size: 12px; font-weight: 700; line-height: 1.35; }
+#order-modal .selected-order-item .line-name { flex: 1 1 100%; min-width: 0; overflow-wrap: break-word; word-break: normal; }
+#order-modal .selected-order-item .quantity-stepper { grid-area: quantity; }
 #order-modal .quantity-stepper { min-width: 0; }
 #order-modal .quantity-stepper button { border-radius: 4px; width: 26px; height: 28px; min-height: 28px; padding: 0; background: var(--paper); border-color: var(--line); font-size: 16px; }
-#order-modal .quantity-stepper button:not(:disabled):hover { background: var(--coral); border-color: var(--coral); color: #fff; }
+@media (hover: hover) {
+  #order-modal .quantity-stepper button:not(:disabled):hover { background: var(--coral-action); border-color: var(--coral-action); color: #fff; }
+}
 #order-modal .quantity-stepper input { flex: 0 0 30px; width: 30px; min-height: 28px; text-align: center; padding: 3px 1px; border-radius: 4px; font-size: 12px !important; }
 #order-modal .selected-order-item.is-drink .quantity-stepper button:not(:disabled) { background: #c5e4de; border-color: #9fc8c1; color: #176b64; }
 #order-modal .selected-order-item.is-drink .quantity-stepper button:disabled { background: #d9ece8; border-color: #9fc8c1; color: #5d8580; opacity: 1; }
-#order-modal .selected-order-item.is-drink .quantity-stepper button:not(:disabled):hover { background: #21736c; border-color: #21736c; color: #fff; }
-#order-modal .selected-order-item > .remove-order-item { grid-column: 4; grid-row: 1; display: grid; place-items: center; width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 4px; background: var(--coral-soft); color: var(--coral-dark); }
+@media (hover: hover) {
+  #order-modal .selected-order-item.is-drink .quantity-stepper button:not(:disabled):hover { background: #21736c; border-color: #21736c; color: #fff; }
+}
+#order-modal .selected-order-item > .remove-order-item { grid-area: remove; display: grid; place-items: center; width: 44px; height: 30px; min-height: 30px; padding: 0; border-radius: 6px; background: var(--coral-soft); color: var(--coral-dark); }
 #order-modal .selected-order-item > .remove-order-item { width: 44px; min-width: 44px; box-sizing: border-box; }
 #order-modal .selected-order-item > .remove-order-item svg { width: 14px; height: 14px; }
 #order-modal .selected-order-item > .remove-order-item {
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
-#order-modal .selected-order-item > .remove-order-item:hover {
-  background: var(--coral);
-  color: #fff;
-  box-shadow: 0 4px 10px rgb(185 47 36 / 24%);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  #order-modal .selected-order-item > .remove-order-item:hover {
+    background: var(--coral-action);
+    color: #fff;
+    box-shadow: 0 4px 10px rgb(185 47 36 / 24%);
+    transform: translateY(-1px);
+  }
 }
 #order-modal .selected-order-item > .remove-order-item:active {
   transform: scale(.92);
@@ -412,7 +426,7 @@
   pointer-events: none;
   animation: orderItemRemove 180ms ease forwards;
 }
-#order-modal .order-line-options { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 1fr; gap: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+#order-modal .order-line-options { grid-area: options; grid-template-columns: 1fr; gap: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
 #order-modal .order-option-group legend { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 7px; }
 #order-modal .order-option-buttons { gap: 6px; }
 #order-modal .order-option-label { min-height: 42px; border-radius: 4px; padding: 8px 10px; gap: 6px; border-color: var(--line); }
@@ -425,7 +439,10 @@
 #order-modal .order-total-box strong { font-family: var(--font-display, sans-serif); font-size: 30px; letter-spacing: -.015em; color: var(--ink); }
 #order-modal .order-total-box strong.total-updated { animation: totalUpdated .35s ease; }
 .toast-action { margin-left: auto; padding: 5px 8px; border: 1px solid currentColor; border-radius: 5px; background: transparent; color: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
-.toast-action:hover, .toast-action:focus-visible { background: currentColor; color: var(--panel); }
+.toast-action:focus-visible { background: currentColor; color: var(--panel); }
+@media (hover: hover) {
+  .toast-action:hover { background: currentColor; color: var(--panel); }
+}
 #order-modal .payment-check:has(:checked) { border-color: var(--success-line); background: var(--success-surface); color: var(--success-ink); }
 @keyframes catalogAdd {
   0% { transform: scale(1); }
@@ -542,6 +559,7 @@
 
 @media (min-width: 961px) {
   #order-modal .order-items-builder { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); grid-template-rows: auto minmax(40px, 1fr) auto auto; gap: 14px 22px; align-items: start; }
+  #order-modal .order-catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   #order-modal .order-type-icon,
   #order-modal .payment-icon {
@@ -828,10 +846,12 @@
       color: #7faaa3;
       opacity: 1;
     }
-    #order-modal .selected-order-item.is-drink .quantity-stepper button:not(:disabled):hover {
-      background: #3d7069;
-      border-color: #70b9ad;
-      color: #f0fffb;
+    @media (hover: hover) {
+      #order-modal .selected-order-item.is-drink .quantity-stepper button:not(:disabled):hover {
+        background: #3d7069;
+        border-color: #70b9ad;
+        color: #f0fffb;
+      }
     }
     #order-modal .selected-order-item.is-drink .remove-order-item {
       background: #59302b;
@@ -871,10 +891,10 @@
   #order-modal .modal form { overflow-y: auto; }
   #order-modal .selected-order-item:has(.selected-order-quantity) {
     grid-template-areas:
-      "label total remove"
-      "quantity quantity quantity"
+      "label label label"
+      "quantity total remove"
       "options options options";
-    grid-template-columns: minmax(0, 1fr) 88px 34px;
+    grid-template-columns: 86px minmax(0, 1fr) 32px;
     grid-auto-rows: min-content;
     min-width: 0;
     column-gap: 8px;
@@ -884,6 +904,12 @@
   #order-modal .selected-order-item:has(.selected-order-quantity) .selected-order-label {
     grid-area: label;
     min-width: 0;
+  }
+  #order-modal .selected-order-item:has(.selected-order-quantity) .line-name {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
   #order-modal .selected-order-item:has(.selected-order-quantity) .quantity-stepper {
     grid-area: quantity;
@@ -911,17 +937,20 @@
   }
   #order-modal .selected-order-item:has(.selected-order-quantity) .line-total {
     grid-area: total;
-    width: 88px;
+    width: auto;
+    min-width: 0;
     justify-self: end;
     overflow: visible;
     position: relative;
     z-index: 1;
+    white-space: nowrap;
   }
   #order-modal .selected-order-item:has(.selected-order-quantity) > .remove-order-item {
     grid-area: remove;
     justify-self: end;
-    width: 44px;
-    min-width: 44px;
+    width: 32px;
+    min-width: 32px;
+    min-height: 32px;
     position: relative;
     z-index: 2;
   }
@@ -936,11 +965,11 @@
 
 /* Dark mode follows the device. Light stays the default. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --paper: #141816; --paper-subtle: #1d231f; --panel: #222923;
     --ink: #eef1e8; --muted: #a9b4a3; --line: #39423a; --control-line: #5c665c;
-    --coral: #d6543a; --coral-dark: #ec7b5e; --coral-soft: #3a2220; --coral-glow: #d6543a2e;
+    --coral: #d6543a; --coral-action: #c44832; --coral-dark: #ec7b5e; --coral-soft: #3a2220; --coral-glow: #d6543a2e;
     --gold: #b3a06a; --gold-dark: #d3c08a; --gold-soft: #35311f; --line-gold: #57503a;
     --sage: #7fa88c; --mint: #223026; --yellow: #d9b36a; --amber-soft: #38311f;
     --success-ink: #8fc39a; --success-surface: #223026; --success-line: #3c5545;
@@ -948,102 +977,132 @@
     --info-ink: #9dc2b8; --info-surface: #232e2b; --info-line: #3a4f49;
   }
   /* Surfaces that stay dark instead of flipping light. */
-  #main-sidebar, .login-story { background: #0e120e; }
-  .metric-card.highlight { background: #0e120e; }
-  .brand-mark { background: radial-gradient(circle at 50% 125%, #4a2c14, #0e120e 62%); }
-  .toast { background: #0e120e; color: var(--ink); border-color: var(--line); }
-  .toast span { color: var(--ink); }
-  .modal-backdrop { background: rgb(0 0 0 / 62%); }
-  #main-sidebar .nav-item.active { background: var(--coral); }
+  :root:not([data-theme="light"]) #main-sidebar,
+  :root:not([data-theme="light"]) .login-story { background: #0e120e; }
+  :root:not([data-theme="light"]) .metric-card.highlight { background: #0e120e; }
+  :root:not([data-theme="light"]) .brand-mark { background: radial-gradient(circle at 50% 125%, #4a2c14, #0e120e 62%); }
+  :root:not([data-theme="light"]) .toast { background: #0e120e; color: var(--ink); border-color: var(--line); }
+  :root:not([data-theme="light"]) .toast span { color: var(--ink); }
+  :root:not([data-theme="light"]) .modal-backdrop { background: rgb(0 0 0 / 62%); }
+  :root:not([data-theme="light"]) #main-sidebar .nav-item.active { background: var(--coral-action); }
+  @media (hover: hover) {
+    :root:not([data-theme="light"]) .primary-button:hover,
+    :root:not([data-theme="light"]) #main-sidebar .nav-item.active:hover {
+      background: var(--coral-action);
+      border-color: var(--coral-action);
+    }
+  }
   /* Hard-coded light surfaces mapped to dark tokens. */
-  #order-modal .modal,
-  #order-modal .modal-body,
-  #order-modal .modal-footer,
-  #order-modal .order-details,
-  #order-modal .order-notes,
-  #order-modal .order-sticky-bar,
-  #order-modal .selected-order-item {
+  :root:not([data-theme="light"]) #order-modal .modal,
+  :root:not([data-theme="light"]) #order-modal .modal-body,
+  :root:not([data-theme="light"]) #order-modal .modal-footer,
+  :root:not([data-theme="light"]) #order-modal .order-details,
+  :root:not([data-theme="light"]) #order-modal .order-notes,
+  :root:not([data-theme="light"]) #order-modal .order-sticky-bar,
+  :root:not([data-theme="light"]) #order-modal .selected-order-item {
     background: #202622;
     color: #f4f1e8;
     border-color: #3a4740;
   }
-  #order-modal .order-product-card[data-kind="dish"],
-  #order-modal .order-product-card[data-kind="extra"] {
+  :root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="dish"],
+  :root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="extra"] {
     background: #202622;
     border-color: #3a4740;
   }
-  #order-modal .order-product-card[data-kind="dish"] .menu-visual,
-  #order-modal .order-product-card[data-kind="extra"] .menu-visual {
+  :root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="dish"] .menu-visual,
+  :root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="extra"] .menu-visual {
     background: #28312d;
   }
-  #order-modal .order-product-card[data-kind="drink"] {
+  :root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="drink"] {
     background: #1d302e;
     border-color: #3d7069;
   }
-  #order-modal .order-product-card[data-kind="drink"] .menu-visual {
+  :root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="drink"] .menu-visual {
     background: #25413d;
   }
-  #order-modal .order-card-name,
-  #order-modal .modal h2,
-  #order-modal .modal label,
-  #order-modal .order-details > summary,
-  #order-modal .order-notes > summary {
+  :root:not([data-theme="light"]) #order-modal .order-card-name,
+  :root:not([data-theme="light"]) #order-modal .modal h2,
+  :root:not([data-theme="light"]) #order-modal .modal label,
+  :root:not([data-theme="light"]) #order-modal .order-details > summary,
+  :root:not([data-theme="light"]) #order-modal .order-notes > summary {
     color: #f4f1e8;
   }
-  #order-modal .order-card-price { color: #ff9a86; }
-  #order-modal .order-product-card[data-kind="drink"] .order-card-name,
-  #order-modal .order-product-card[data-kind="drink"] .order-card-price {
+  :root:not([data-theme="light"]) #order-modal .order-card-price { color: #ff9a86; }
+  :root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="drink"] .order-card-name,
+  :root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="drink"] .order-card-price {
     color: #9bd8ce;
   }
-  #order-modal .order-product-card[data-kind="drink"] .order-card-add {
+  :root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="drink"] .order-card-add {
     color: #b8e4dc;
     background: #28554e;
   }
-  #order-modal .order-product-card[data-kind="drink"] .order-card-remove {
+  :root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="drink"] .order-card-remove {
     color: #ffd0c5;
     background: #59302b;
   }
-  #order-modal .selected-order-item.is-drink {
+  :root:not([data-theme="light"]) #order-modal .selected-order-item.is-drink {
     background: #1d302e;
     border-color: #3d7069;
   }
-  #order-modal .selected-order-item.is-drink .line-kind {
+  :root:not([data-theme="light"]) #order-modal .selected-order-item.is-drink .line-kind {
     background: #28554e;
     border-color: #3d7069;
     color: #a9e0d5;
   }
-  #order-modal .selected-order-item.is-drink .line-total {
+  :root:not([data-theme="light"]) #order-modal .selected-order-item.is-drink .line-total {
     color: #8fd2c6;
   }
-  .segmented-control button.active { background: var(--panel); }
-  .segmented-control, .menu-tabs { background: #1a201b; }
-  .search-field, .modal input, .modal select, .modal textarea, .login-card input, .size-row input, .order-item-row input, .order-item-row select { background: var(--panel); border-color: var(--control-line); color: var(--ink); }
-  .client-picker > [data-client-search] { background: var(--panel); color: var(--ink); }
-  .order-category-filters button, #order-modal .order-product-card, #order-modal .quantity-stepper button { background: var(--panel); }
-  .modal .delete-button,
-  #order-modal .delete-button,
-  #client-modal .delete-button {
+  :root:not([data-theme="light"]) .segmented-control button.active { background: var(--panel); }
+  :root:not([data-theme="light"]) .segmented-control,
+  :root:not([data-theme="light"]) .menu-tabs { background: #1a201b; }
+  :root:not([data-theme="light"]) .search-field,
+  :root:not([data-theme="light"]) .modal input,
+  :root:not([data-theme="light"]) .modal select,
+  :root:not([data-theme="light"]) .modal textarea,
+  :root:not([data-theme="light"]) .login-card input,
+  :root:not([data-theme="light"]) .size-row input,
+  :root:not([data-theme="light"]) .order-item-row input,
+  :root:not([data-theme="light"]) .order-item-row select { background: var(--panel); border-color: var(--control-line); color: var(--ink); }
+  :root:not([data-theme="light"]) .client-picker > [data-client-search] { background: var(--panel); color: var(--ink); }
+  :root:not([data-theme="light"]) .order-category-filters button,
+  :root:not([data-theme="light"]) #order-modal .order-product-card,
+  :root:not([data-theme="light"]) #order-modal .quantity-stepper button { background: var(--panel); }
+  @media (hover: hover) {
+    :root:not([data-theme="light"]) #order-modal .quantity-stepper button:not(:disabled):hover {
+      background: var(--coral-action);
+      border-color: var(--coral-action);
+      color: #fff;
+    }
+  }
+  :root:not([data-theme="light"]) .modal .delete-button,
+  :root:not([data-theme="light"]) #order-modal .delete-button,
+  :root:not([data-theme="light"]) #client-modal .delete-button {
     background: #4a2424;
     color: #ffd0c5;
     border-color: #8a453c;
   }
-  .modal .delete-button:hover,
-  #order-modal .delete-button:hover,
-  #client-modal .delete-button:hover {
-    background: #63302c;
-    color: #fff1eb;
-    border-color: #d6543a;
+  @media (hover: hover) {
+    :root:not([data-theme="light"]) .modal .delete-button:hover,
+    :root:not([data-theme="light"]) #order-modal .delete-button:hover,
+    :root:not([data-theme="light"]) #client-modal .delete-button:hover {
+      background: #63302c;
+      color: #fff1eb;
+      border-color: #d6543a;
+    }
   }
-  .modal .drink-color-option { background: var(--panel); }
-  #view-menu .menu-actions .edit-button { background: var(--paper-subtle); }
-  .customer-menu #view-menu { background: var(--paper); }
-  #view-menu .menu-tabs button { background: var(--paper-subtle); border-color: var(--line); }
-  #view-menu .menu-layout { background: var(--paper-subtle); }
-  #view-menu .menu-layout button[aria-pressed="true"] { background: var(--ink); color: #141816; }
-  .neutral, .inactive-tag { background: var(--paper-subtle); color: var(--muted); }
-  .peach { background: #3a2220; color: var(--coral-dark); border-color: #b82f2455; }
-  tbody tr:hover { background: var(--paper-subtle); }
-  ::selection { background: #6e2a20; color: var(--ink); }
+  :root:not([data-theme="light"]) .modal .drink-color-option { background: var(--panel); }
+  :root:not([data-theme="light"]) #view-menu .menu-actions .edit-button { background: var(--paper-subtle); }
+  :root:not([data-theme="light"]) .customer-menu #view-menu { background: var(--paper); }
+  :root:not([data-theme="light"]) #view-menu .menu-tabs button { background: var(--paper-subtle); border-color: var(--line); }
+  :root:not([data-theme="light"]) #view-menu .menu-layout { background: var(--paper-subtle); }
+  :root:not([data-theme="light"]) #view-menu .menu-layout button[aria-pressed="true"] { background: var(--ink); color: #141816; }
+  :root:not([data-theme="light"]) .neutral,
+  :root:not([data-theme="light"]) .inactive-tag { background: var(--paper-subtle); color: var(--muted); }
+  :root:not([data-theme="light"]) .peach { background: #3a2220; color: var(--coral-dark); border-color: #b82f2455; }
+  @media (hover: hover) {
+    :root:not([data-theme="light"]) tbody tr:hover { background: var(--paper-subtle); }
+  }
+  :root:not([data-theme="light"]) ::selection { background: #6e2a20; color: var(--ink); }
 }
 
 #order-modal .modal-header {

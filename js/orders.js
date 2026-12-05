@@ -85,7 +85,7 @@ function addOrderBuilder(form) {
   const field = document.createElement('div');
   field.dataset.orderItems = 'true';
   field.className = 'order-items-builder';
-  field.innerHTML = '<div class="order-item-row"><label>Producto<select class="order-product"><option value="">Selecciona un producto</option></select></label><label data-size-control hidden>Tamaño<select class="order-size" disabled><option>Selecciona</option></select></label><label data-preparation-control hidden>Preparación<select class="order-preparation"><option value="">Opcional</option></select></label><label>Cantidad<input class="order-quantity" type="number" min="1" value="1" /></label><button type="button" class="secondary-button add-order-item" aria-label="Añadir producto"><i data-lucide="plus"></i></button></div><div class="selected-order-items"></div><div class="order-total-box"><span>Total</span><strong>Bs 0.00</strong></div><p class="form-error order-form-error"></p>';
+  field.innerHTML = '<div class="order-item-row"><label>Producto<select class="order-product"><option value="">Selecciona un producto</option></select></label><label data-size-control hidden>Tamaño<select class="order-size" disabled><option>Selecciona</option></select></label><label data-preparation-control hidden>Preparación<select class="order-preparation"><option value="">Opcional</option></select></label><label>Cantidad<input class="order-quantity" type="number" min="1" value="1" /></label><button type="button" class="secondary-button add-order-item" aria-label="Añadir producto"><i data-lucide="plus"></i></button></div><div class="selected-order-items"></div><div class="order-total-box"><span>Total</span><strong>Bs 0.00</strong></div><p class="form-error order-form-error" role="alert"></p>';
   form.querySelector('.modal-body').insertBefore(field, form.querySelector('.order-notes'));
   const totalBox = field.querySelector('.order-total-box');
   const stickyBar = document.querySelector('#order-modal .order-sticky-bar');
@@ -275,11 +275,11 @@ function orderMarkup(order, compact = false) {
       <div class="order-customer"><strong>${order.customer}</strong><div class="order-items">${orderItemsMarkup(order)}</div></div>
       <span class="order-type service-badge ${serviceClass}"><i data-lucide="${serviceIcon}"></i><span>${serviceText}</span></span>
       <strong class="order-total">${order.total}</strong>
-      <button class="order-status status-${order.status}" data-advance="${order.id}">${order.label}</button>
-      <button class="payment-status ${order.payment === 'PAGADO' ? 'paid' : 'unpaid'}" data-payment="${order.id}">${order.payment === 'PAGADO' ? 'Pagado' : 'Sin pagar'}</button>
+      <button type="button" class="order-status status-${order.status}" data-advance="${order.id}" aria-label="${menuEscape(order.label)}. Avanzar pedido #${menuEscape(order.id)}">${order.label}</button>
+      <button type="button" class="payment-status ${order.payment === 'PAGADO' ? 'paid' : 'unpaid'}" data-payment="${order.id}" aria-pressed="${order.payment === 'PAGADO'}">${order.payment === 'PAGADO' ? 'Pagado' : 'Sin pagar'}</button>
       <div class="row-actions">
-        <button class="btn-action" data-edit-order="${order.databaseId}" title="Editar pedido"><i data-lucide="pencil"></i></button>
-        <button class="btn-action danger" data-delete-order-id="${order.databaseId}" title="Eliminar pedido"><i data-lucide="trash-2"></i></button>
+        <button type="button" class="btn-action" data-edit-order="${order.databaseId}" title="Editar pedido" aria-label="Editar pedido #${menuEscape(order.id)}"><i data-lucide="pencil"></i></button>
+        <button type="button" class="btn-action danger" data-delete-order-id="${order.databaseId}" title="Eliminar pedido" aria-label="Eliminar pedido #${menuEscape(order.id)}"><i data-lucide="trash-2"></i></button>
       </div>
     </article>`;
   }
@@ -291,9 +291,10 @@ function orderMarkup(order, compact = false) {
       <strong class="mini-customer">${order.customer}</strong>
       <span class="mini-total">${order.total}</span>
     </button>
-    <button class="payment-status mini ${order.payment === 'PAGADO' ? 'paid' : 'unpaid'}" data-payment="${order.id}">${order.payment === 'PAGADO' ? 'Pagado' : 'S/pagar'}</button>
-    <button class="check-button mini" data-advance="${order.id}"><i data-lucide="check"></i>Entregado</button>
-    <button class="btn-action danger mini" data-delete-order-id="${order.databaseId}" title="Eliminar pedido"><i data-lucide="trash-2"></i></button>
+    <button type="button" class="payment-status mini ${order.payment === 'PAGADO' ? 'paid' : 'unpaid'}" data-payment="${order.id}" aria-pressed="${order.payment === 'PAGADO'}">${order.payment === 'PAGADO' ? 'Pagado' : 'Sin pagar'}</button>
+    <button type="button" class="check-button mini" data-advance="${order.id}"><i data-lucide="check"></i>Entregado</button>
+    <button type="button" class="btn-action mini" data-edit-order="${order.databaseId}" title="Editar pedido" aria-label="Editar pedido #${menuEscape(order.id)}"><i data-lucide="pencil"></i></button>
+    <button type="button" class="btn-action danger mini" data-delete-order-id="${order.databaseId}" title="Eliminar pedido" aria-label="Eliminar pedido #${menuEscape(order.id)}"><i data-lucide="trash-2"></i></button>
   </article>`;
   }
   return `<article class="board-card status-${order.status} ${serviceClass}" data-order-id="${order.id}" data-service="${isDineIn ? 'mesa' : 'llevar'}">
@@ -303,15 +304,15 @@ function orderMarkup(order, compact = false) {
         <span class="service-pill ${serviceClass}"><i data-lucide="${serviceIcon}"></i><span>${serviceText}</span></span>
       </div>
       <div class="card-actions">
-        <button class="btn-action" data-edit-order="${order.databaseId}" title="Editar pedido"><i data-lucide="pencil"></i></button>
-        <button class="btn-action danger" data-delete-order-id="${order.databaseId}" title="Eliminar pedido"><i data-lucide="trash-2"></i></button>
+        <button type="button" class="btn-action" data-edit-order="${order.databaseId}" title="Editar pedido" aria-label="Editar pedido #${menuEscape(order.id)}"><i data-lucide="pencil"></i></button>
+        <button type="button" class="btn-action danger" data-delete-order-id="${order.databaseId}" title="Eliminar pedido" aria-label="Eliminar pedido #${menuEscape(order.id)}"><i data-lucide="trash-2"></i></button>
       </div>
     </div>
     <h4>${order.customer}</h4><div class="order-items">${orderItemsMarkup(order)}</div><button type="button" class="order-open-button" data-read-order="${order.id}" aria-label="Ver pedido ${order.id} completo">Ver pedido completo</button>
     <div class="board-card-bottom">
       <strong>${order.total}</strong>
-      <button class="payment-status ${order.payment === 'PAGADO' ? 'paid' : 'unpaid'}" data-payment="${order.id}">${order.payment === 'PAGADO' ? 'Pagado' : 'Sin pagar'}</button>
-      <button class="check-button" data-advance="${order.id}"><i data-lucide="check"></i>${order.status === 'listo' ? 'Entregado' : 'Avanzar'}</button>
+      <button type="button" class="payment-status ${order.payment === 'PAGADO' ? 'paid' : 'unpaid'}" data-payment="${order.id}" aria-pressed="${order.payment === 'PAGADO'}">${order.payment === 'PAGADO' ? 'Pagado' : 'Sin pagar'}</button>
+      <button type="button" class="check-button" data-advance="${order.id}" aria-label="${order.status === 'pendiente' ? 'Pasar a preparación' : order.status === 'preparacion' ? 'Marcar como listo' : 'Marcar como entregado'} el pedido #${menuEscape(order.id)}"><i data-lucide="${order.status === 'pendiente' ? 'flame' : 'check'}"></i>${order.status === 'pendiente' ? 'Pasar a preparación' : order.status === 'preparacion' ? 'Marcar como listo' : 'Entregado'}</button>
     </div>
   </article>`;
 }
@@ -331,9 +332,13 @@ function renderBoard(filter = 'todos') {
     const columnOrders = visible.filter((order) => order.status === status);
     return `<section class="order-column"><h3>${statusLabels[status]} <span>${columnOrders.length}</span></h3>${columnOrders.length ? columnOrders.map((order) => orderMarkup(order)).join('') : '<p class="empty-column">No hay pedidos aquí</p>'}</section>`;
   }).join('');
+  const filterLabels = { todos: 'Todos', pendiente: 'Pendientes', preparacion: 'En preparación', listo: 'Listos' };
   document.querySelectorAll('.segmented-control button[data-filter]').forEach((button) => {
     const count = button.dataset.filter === 'todos' ? orders.filter((order) => order.status !== 'entregado').length : orders.filter((order) => order.status === button.dataset.filter).length;
-    button.innerHTML = `${button.dataset.filter === 'todos' ? 'Todos' : statusLabels[button.dataset.filter]} <b>${count}</b>`;
+    const isActive = button.dataset.filter === filter;
+    button.setAttribute('aria-pressed', String(isActive));
+    button.classList.toggle('active', isActive);
+    button.innerHTML = `${filterLabels[button.dataset.filter]} <b>${count}</b>`;
   });
   refreshIcons();
 }
@@ -577,6 +582,10 @@ document.querySelector('#order-form').addEventListener('submit', async (event) =
   const submitBtn = form.querySelector('[type="submit"]');
   if (submitBtn?.disabled) return;
   addOrderBuilder(form);
+  if (!supabaseClient) {
+    showOrderError('No hay conexión con la base de datos. El pedido no se guardó.');
+    return;
+  }
   const orderId = form.elements.id.value;
   if (supabaseClient) {
     const originalBtn = submitBtn ? submitBtn.innerHTML : '';

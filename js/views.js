@@ -30,7 +30,7 @@ function updateMetric() {
       legendBs[1].textContent = orders.length - dineIn;
     }
     const donut = document.querySelector('.donut');
-    if (donut) donut.style.background = orders.length ? `conic-gradient(var(--coral) 0 ${(dineIn / orders.length) * 100}%, var(--chart-secondary) ${(dineIn / orders.length) * 100}% 100%)` : 'var(--paper-subtle)';
+    if (donut) donut.style.background = orders.length ? `conic-gradient(var(--info-ink) 0 ${(dineIn / orders.length) * 100}%, var(--control-line) ${(dineIn / orders.length) * 100}% 100%)` : 'var(--paper-subtle)';
     const bestSellers = document.querySelector('.best-sellers');
     if (bestSellers) bestSellers.innerHTML = '<div class="empty-state"><strong>Ranking en preparación</strong><span>Los productos más vendidos aparecerán con estadísticas detalladas.</span></div>';
     document.querySelectorAll('.metric-trend').forEach((trend) => { trend.textContent = 'Datos actuales'; });
@@ -40,16 +40,23 @@ function updateMetric() {
   renderStats();
 }
 
-function switchView(view) {
+function switchView(view, { focus = true } = {}) {
   const validViews = ['inicio', 'pedidos', 'clientes', 'menu', 'estadisticas'];
   if (!validViews.includes(view)) view = 'inicio';
+  const viewLabels = { inicio: 'Inicio', pedidos: 'Pedidos', clientes: 'Clientes', menu: 'Menú', estadisticas: 'Estadísticas' };
   document.documentElement.removeAttribute('data-initial-view');
   try { localStorage.setItem('chao.current-view', view); } catch { /* Keep the view in memory if storage is unavailable. */ }
   history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${view}`);
   document.querySelectorAll('.page-view').forEach((page) => page.classList.toggle('active', page.id === `view-${view}`));
-  document.querySelectorAll('.nav-item[data-view]').forEach((item) => item.classList.toggle('active', item.dataset.view === view));
+  document.querySelectorAll('.nav-item[data-view]').forEach((item) => {
+    const isCurrent = item.dataset.view === view;
+    item.classList.toggle('active', isCurrent);
+    if (isCurrent) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  });
   const viewLabel = document.querySelector('#current-view-label');
-  if (viewLabel) viewLabel.textContent = { inicio: 'Inicio', pedidos: 'Pedidos', clientes: 'Clientes', menu: 'Menú', estadisticas: 'Estadísticas' }[view] || 'Inicio';
+  if (viewLabel) viewLabel.textContent = viewLabels[view];
+  document.title = `${viewLabels[view]} · CHAO · Comida Asiática`;
   if (view === 'inicio') {
     if (typeof renderHomeOrders === 'function') renderHomeOrders();
     if (typeof updateMetric === 'function') updateMetric();
@@ -62,7 +69,15 @@ function switchView(view) {
   } else if (view === 'estadisticas') {
     if (typeof renderStats === 'function') renderStats();
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (focus) {
+    const heading = document.querySelector(`#view-${view} h1`);
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  window.scrollTo({ top: 0, behavior });
 }
 
 function restoreSavedView() {
@@ -72,6 +87,6 @@ function restoreSavedView() {
     savedView = 'inicio';
     try { savedView = localStorage.getItem('chao.current-view') || savedView; } catch { /* Use Inicio when storage is unavailable. */ }
   }
-  switchView(savedView);
+  switchView(savedView, { focus: false });
 }
 

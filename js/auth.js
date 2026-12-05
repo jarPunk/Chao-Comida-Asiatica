@@ -40,9 +40,17 @@ document.querySelector('#login-form').addEventListener('submit', async (event) =
   const form = event.currentTarget;
   const errorElement = document.querySelector('#login-error');
   errorElement.textContent = '';
-  if (!supabaseClient) { errorElement.textContent = 'Configura Supabase para iniciar sesión.'; return; }
-  const { error } = await supabaseClient.auth.signInWithPassword({ email: form.elements.email.value, password: form.elements.password.value });
-  if (error) errorElement.textContent = 'Correo o contraseña incorrectos.';
+  if (!supabaseClient) { errorElement.textContent = 'El acceso no está disponible. Contacta al administrador.'; return; }
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({ email: form.elements.email.value, password: form.elements.password.value });
+    if (error) {
+      console.error(error);
+      errorElement.textContent = 'No se pudo iniciar sesión. Revisa el correo y la contraseña e inténtalo de nuevo.';
+    }
+  } catch (error) {
+    console.error(error);
+    errorElement.textContent = 'No se pudo conectar al servicio de acceso. Revisa tu conexión e inténtalo de nuevo.';
+  }
 });
 
 updateCurrentDate();

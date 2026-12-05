@@ -13,7 +13,6 @@
   cursor: pointer;
   border: 1px solid var(--line);
 }
-.menu-actions .edit-button:hover { background: #fff1f2; color: var(--coral); border-color: rgba(217, 27, 36, 0.2); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
 .menu-actions .edit-button svg { width: 14px; height: 14px; }
 .row-actions { justify-content: flex-end; }
 .btn-action {
@@ -28,9 +27,7 @@
   cursor: pointer;
   border: 1px solid var(--line);
 }
-.btn-action:hover { background: #fff1f2; color: var(--coral); border-color: rgba(217, 27, 36, 0.2); transform: translateY(-1px) scale(1.04); }
 .btn-action.danger { background: #fff1f2; color: var(--coral); border-color: rgba(217, 27, 36, 0.2); }
-.btn-action.danger:hover { background: #ffe4e6; color: var(--coral-dark); transform: translateY(-1px) scale(1.04); }
 .btn-action svg { width: 14px; height: 14px; }
 .delete-item-button {
   display: grid;
@@ -44,10 +41,15 @@
   cursor: pointer;
   transition: all 0.18s ease;
 }
-.delete-item-button:hover { background: #ffe4e6; color: var(--coral-dark); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(217, 27, 36, 0.15); }
 .delete-item-button svg { width: 14px; height: 14px; }
 .delete-button { color: var(--coral-dark); background: #fff1f2; border: 1px solid rgba(217, 27, 36, 0.3); }
-.delete-button:hover { background: #ffe4e6; }
+@media (hover: hover) {
+  .menu-actions .edit-button:hover { background: #fff1f2; color: var(--coral); border-color: rgba(217, 27, 36, 0.2); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+  .btn-action:hover { background: #fff1f2; color: var(--coral); border-color: rgba(217, 27, 36, 0.2); transform: translateY(-1px) scale(1.04); }
+  .btn-action.danger:hover { background: #ffe4e6; color: var(--coral-dark); transform: translateY(-1px) scale(1.04); }
+  .delete-item-button:hover { background: #ffe4e6; color: var(--coral-dark); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(217, 27, 36, 0.15); }
+  .delete-button:hover { background: #ffe4e6; }
+}
 
 .prep-badge {
   display: inline-flex;
@@ -76,7 +78,7 @@
   grid-column: 1 / -1;
 }
 .empty-state svg { width: 36px; height: 36px; opacity: 0.4; color: var(--coral); }
-.empty-state strong { color: var(--ink); font-size: 15px; font-family: 'Space Grotesk', sans-serif; }
+.empty-state strong { color: var(--ink); font-size: 15px; font-family: var(--font-display, sans-serif); }
 .empty-state span { font-size: 12px; }
 
 .loading-spinner {

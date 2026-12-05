@@ -10,18 +10,20 @@ html { scrollbar-gutter: stable; }
 .modal .modal-header .eyebrow { margin: 0 0 8px; color: var(--coral-dark); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
 .modal .modal-close { top: 20px; right: 20px; min-height: 44px; width: 44px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--muted); font-size: 26px; line-height: 1; }
 .modal .modal-close svg { width: 20px; height: 20px; }
-.modal .modal-close:hover { transform: none; background: var(--coral-soft); color: var(--coral-dark); }
+@media (hover: hover) {
+  .modal .modal-close:hover { transform: none; background: var(--coral-soft); color: var(--coral-dark); }
+  .modal .secondary-button:hover { background: var(--paper-subtle); border-color: var(--control-line); }
+  .modal .delete-button:hover { background: #ffe3e4; border-color: var(--coral-dark); }
+}
 .modal > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 0; gap: 0; }
 .modal .modal-body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-gutter: stable; background: var(--paper); }
 .modal form .modal-body { display: grid; align-content: start; gap: 20px; padding: 24px 28px; scroll-padding: 20px; }
 .modal .modal-footer { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: 12px; padding: 18px 28px; border-top: 1px solid var(--line); background: var(--panel); box-shadow: 0 -4px 12px rgb(15 23 42 / 3%); }
 .modal .modal-footer button { min-height: 48px; width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; padding: 12px 16px; font-size: 14px; font-weight: 700; border-radius: 12px; }
 .modal .secondary-button { background: var(--panel); border: 1px solid var(--line); color: var(--ink); min-height: 44px; }
-.modal .secondary-button:hover { background: var(--paper-subtle); border-color: var(--control-line); }
 .modal button:focus-visible, .modal summary:focus-visible { outline: 2px solid var(--coral-dark); outline-offset: 3px; }
 .modal button:disabled { cursor: not-allowed; opacity: .6; }
 .modal .delete-button { background: var(--coral-soft); border-color: #e6b5b8; color: var(--coral-dark); margin-top: 8px; }
-.modal .delete-button:hover { background: #ffe3e4; border-color: var(--coral-dark); }
 .modal .modal-footer svg { flex-shrink: 0; }
 .modal [hidden] { display: none !important; }
 .modal .modal-body > *, .modal .form-row > *, .modal label { min-width: 0; max-width: 100%; }

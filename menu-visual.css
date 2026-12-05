@@ -1,7 +1,9 @@
 #view-menu .menu-heading-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 #view-menu .menu-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 24px; }
 #view-menu .menu-item-card { padding: 0; overflow: hidden; border-radius: 16px; box-shadow: none; min-width: 0; }
-#view-menu .menu-item-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+@media (hover: hover) {
+  #view-menu .menu-item-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+}
 .menu-visual { height: 180px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-width: 0; background: #f1f5f9; overflow: hidden; position: relative; flex-shrink: 0; }
 .beverage-lime { background: #edf5d9; color: #526d1b; }
 .beverage-orange { background: #fff0d7; color: #a8550c; }
@@ -261,7 +263,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #view-menu .menu-item-card { transition: none; }
-  #view-menu .menu-item-card:hover { transform: none; }
+  @media (hover: hover) {
+    #view-menu .menu-item-card:hover { transform: none; }
+  }
 }
 
 /* Catalog controls and compact layouts share the same product renderer. */
@@ -331,7 +335,9 @@
 /* Clearer hierarchy and consistent controls, without enlarging the menu. */
 #view-menu .page-heading { margin-bottom: 24px; }
 #view-menu .menu-grid { align-items: stretch; }
-#view-menu .menu-item-card:hover { border-color: #bbc9da; box-shadow: 0 5px 18px #29332e08; }
+@media (hover: hover) {
+  #view-menu .menu-item-card:hover { border-color: #bbc9da; box-shadow: 0 5px 18px #29332e08; }
+}
 #view-menu .menu-card-content { gap: 0; }
 #view-menu .menu-item-card h3 { letter-spacing: -.025em; }
 #view-menu .variation-row { padding-top: 8px; margin-bottom: 12px; }
@@ -347,7 +353,9 @@
 #view-menu .menu-actions { position: static; align-self: stretch; }
 #view-menu .menu-actions .edit-button { display: flex; align-items: center; gap: 7px; width: auto; min-height: 40px; height: auto; padding: 8px 12px; font-size: 12px; font-weight: 600; background: #f2f5f9; }
 #view-menu .menu-actions .delete-item-button { width: 40px; height: 40px; background: transparent; border-color: transparent; color: var(--muted); }
-#view-menu .menu-actions .delete-item-button:hover { background: var(--coral-soft); color: var(--coral-dark); }
+@media (hover: hover) {
+  #view-menu .menu-actions .delete-item-button:hover { background: var(--coral-soft); color: var(--coral-dark); }
+}
 .menu-results-bar { padding: 0 2px; }
 
 @media (prefers-color-scheme: dark) {

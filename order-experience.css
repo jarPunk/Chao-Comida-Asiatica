@@ -8,17 +8,19 @@ input, select, textarea, .modal input, .modal select, .modal textarea { font-siz
 .order-category-filters button { min-height: 44px; padding: 8px 16px; border-radius: 24px; border: 1px solid var(--line); color: var(--ink); background: white; }
 .order-category-filters button.active { background: var(--coral); color: white; border-color: var(--coral); }
 .order-catalog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.order-product-card { text-align: left; display: flex; flex-direction: column; gap: 8px; border-radius: 12px; overflow: hidden; background: white; border: 1px solid var(--line); padding: 0 0 12px; color: var(--ink); }
-.order-product-card:hover { border-color: var(--coral); box-shadow: 0 3px 12px #18223012; }
-.order-product-card:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.order-product-card { position: relative; text-align: left; display: flex; flex-direction: column; gap: 8px; border-radius: 12px; overflow: hidden; background: white; border: 1px solid var(--line); padding: 0 0 12px; color: var(--ink); }
+.order-card-select { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; color: inherit; cursor: pointer; }
+.order-card-select:focus-visible { outline: 2px solid var(--coral-dark); outline-offset: -3px; }
 .order-product-card .menu-visual { width: 100%; height: 110px; }
 .order-product-card .food-art, .order-product-card .drink-art { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.58); }
 .order-card-name { padding: 0 10px; font-weight: 700; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .order-card-price { padding: 0 10px; margin-top: auto; color: var(--coral-dark); font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; gap: 4px; }
-.order-card-add, .order-card-remove { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 5px; color: var(--coral); background: var(--coral-soft); font-size: 19px; line-height: 1; cursor: pointer; }
-.order-card-remove { order: 3; color: var(--coral-dark); background: #f3d9d2; font-size: 20px; }
-.order-card-add { order: 2; margin-left: auto; }
-.order-card-add:hover, .order-card-remove:hover { background: var(--coral); color: #fff; }
+.order-card-add, .order-card-remove { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 5px; color: var(--coral); background: var(--coral-soft); font-size: 19px; line-height: 1; }
+.order-card-remove { order: 3; color: var(--coral-dark); background: #f3d9d2; font-size: 20px; cursor: pointer; }
+.order-card-add { order: 2; margin-left: auto; pointer-events: none; }
+@media (hover: hover) {
+  .order-product-card:hover .order-card-add, .order-card-remove:hover { background: var(--coral); color: #fff; }
+}
 .order-catalog-hint, .catalog-empty { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0; }
 .catalog-empty { grid-column: 1 / -1; padding: 20px; }
 .comanda-title { font-size: 17px; margin: 14px 0 4px; }
@@ -39,7 +41,9 @@ input, select, textarea, .modal input, .modal select, .modal textarea { font-siz
 #order-modal .order-option-label::before { content: ''; width: 14px; height: 14px; flex: 0 0 14px; border-radius: 50%; border: 1px solid var(--control-line); background: var(--panel); }
 #order-modal .order-option-text { min-width: 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 600; }
 #order-modal .order-option-price { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-#order-modal .order-option-button:hover .order-option-label { border-color: var(--coral); background: var(--coral-soft); }
+@media (hover: hover) {
+  #order-modal .order-option-button:hover .order-option-label { border-color: var(--coral); background: var(--coral-soft); }
+}
 #order-modal .order-option-input:checked + .order-option-label { border-color: var(--coral); color: var(--coral-dark); background: var(--coral-soft); box-shadow: inset 0 0 0 1px var(--coral); }
 #order-modal .order-option-input:checked + .order-option-label::before { background: var(--coral); border-color: var(--coral); box-shadow: inset 0 0 0 3px var(--panel); }
 #order-modal .order-option-input:focus-visible + .order-option-label { outline: 2px solid var(--coral-dark); outline-offset: 3px; }
@@ -51,7 +55,9 @@ input, select, textarea, .modal input, .modal select, .modal textarea { font-siz
 .board-card .order-open-button:focus-visible { outline: none; }
 .board-card .order-open-button:focus-visible::after { outline: 3px solid var(--coral); outline-offset: 3px; }
 .board-card .card-actions button, .board-card-bottom button { position: relative; z-index: 1; }
-.board-card:has(.order-open-button:hover) { border-color: var(--coral); }
+@media (hover: hover) {
+  .board-card:has(.order-open-button:hover) { border-color: var(--coral); }
+}
 #order-reading-modal .modal { width: min(680px, 100%); }
 .reading-status-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 16px 24px; flex: 0 0 auto; border-bottom: 1px solid var(--line); background: var(--panel); }
 .reading-status { min-width: 0; padding: 14px; border: 1px solid; border-radius: 12px; }

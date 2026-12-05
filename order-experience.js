@@ -93,7 +93,7 @@ function renderOrderCatalog() {
     const count = counts[String(p.id)] || 0;
     const badge = count ? `<span class="order-card-count" aria-label="${count} en la comanda">${count}</span>` : '';
     const removeButton = count ? `<button type="button" class="order-card-remove" data-order-remove="${menuEscape(p.id)}" title="Quitar una unidad de ${menuEscape(p.nombre)}" aria-label="Quitar una unidad de ${menuEscape(p.nombre)}">−</button>` : '';
-    return `<article class="order-product-card${count ? ' has-selection' : ''}" data-kind="${orderCardKind(p)}" data-order-card="${menuEscape(p.id)}" tabindex="0" role="button" aria-label="Añadir ${menuEscape(p.nombre)}">${badge}${menuIllustration(p)}<span class="order-card-name">${menuEscape(p.nombre)}</span><span class="order-card-price">${!quantityOnlyProduct(p) && p.producto_tamanos?.length ? 'Desde ' : ''}Bs ${Number(!quantityOnlyProduct(p) && p.producto_tamanos?.length ? Math.min(...p.producto_tamanos.map(s => Number(s.precio))) : p.precio).toFixed(2)} <button type="button" class="order-card-add" aria-label="Añadir ${menuEscape(p.nombre)}">＋</button>${removeButton}</span></article>`;
+    return `<article class="order-product-card${count ? ' has-selection' : ''}" data-kind="${orderCardKind(p)}" data-order-card="${menuEscape(p.id)}">${badge}<button type="button" class="order-card-select" data-order-add="${menuEscape(p.id)}" aria-label="Añadir ${menuEscape(p.nombre)}"></button>${menuIllustration(p)}<span class="order-card-name">${menuEscape(p.nombre)}</span><span class="order-card-price">${!quantityOnlyProduct(p) && p.producto_tamanos?.length ? 'Desde ' : ''}Bs ${Number(!quantityOnlyProduct(p) && p.producto_tamanos?.length ? Math.min(...p.producto_tamanos.map(s => Number(s.precio))) : p.precio).toFixed(2)} <span class="order-card-add" aria-hidden="true">＋</span></span>${removeButton}</article>`;
   }).join('') || '<p class="catalog-empty">No hay productos disponibles en esta categoría.</p>';
 }
 
@@ -142,11 +142,10 @@ document.addEventListener('click', event => {
     }
     return;
   }
-  const card = event.target.closest('[data-order-card]');
+  const card = event.target.closest('[data-order-add]');
   if (card) {
-    if (event.target.closest('[data-order-remove]')) return;
     const select = document.querySelector('.order-product');
-    select.value = card.dataset.orderCard;
+    select.value = card.dataset.orderAdd;
     select.dispatchEvent(new Event('change', { bubbles: true }));
     document.querySelector('.order-quantity').value = '1';
     addSelectedOrderItem();
@@ -172,7 +171,7 @@ document.addEventListener('click', event => {
   }
 });
 document.addEventListener('input', event => {
-  if (event.target.closest('#order-form')) updateOrderDetailsSummary();
+  if (event.target.form?.getAttribute('id') === 'order-form') updateOrderDetailsSummary();
   if (event.target.matches('.selected-order-quantity, .order-quantity')) {
     event.target.value = event.target.value.replace(/[^0-9]/g, '').slice(0,4);
     const item = event.target.closest('.selected-order-item');
@@ -239,5 +238,5 @@ function updateOrderDetailsSummary() {
   form.querySelector('[data-notes-summary]').textContent = form.querySelector('textarea').value.trim() ? 'Con indicaciones' : 'Opcional';
 }
 document.addEventListener('change', event => {
-  if (event.target.closest('#order-form')) updateOrderDetailsSummary();
+  if (event.target.form?.getAttribute('id') === 'order-form') updateOrderDetailsSummary();
 });

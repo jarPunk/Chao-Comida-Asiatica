@@ -1,6 +1,25 @@
 /* CHAO · Clientes — carga, listado, buscador y modal de cliente (antes en app.js) */
 let clientDateFilter = '';
 
+const clientTable = document.querySelector('#view-clientes .table-panel table');
+let clientTableScroller = clientTable?.parentElement;
+if (clientTable && !clientTable.parentElement.classList.contains('client-table-scroll')) {
+  const scroller = document.createElement('div');
+  scroller.className = 'client-table-scroll';
+  scroller.tabIndex = 0;
+  scroller.setAttribute('role', 'region');
+  scroller.setAttribute('aria-label', 'Tabla de clientes; desplázate horizontalmente para ver todas las columnas.');
+  clientTable.before(scroller);
+  scroller.append(clientTable);
+  clientTableScroller = scroller;
+}
+if (clientTableScroller && !clientTableScroller.parentElement.querySelector('.client-table-hint')) {
+  const hint = document.createElement('p');
+  hint.className = 'client-table-hint';
+  hint.textContent = 'Desliza la tabla horizontalmente para ver todas las columnas.';
+  clientTableScroller.after(hint);
+}
+
 function normalizedClientName(nombres, apellidos) {
   return `${nombres} ${apellidos}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
@@ -39,7 +58,7 @@ async function loadClients() {
 function renderClientPicker() {
   const picker = document.querySelector('[data-client-picker]');
   if (!picker) return;
-  picker.querySelector('.client-results').innerHTML = '<button type="button" data-client-id="">Cliente ocasional</button>' + clients.filter((client) => client.activo).map((client) => `<button type="button" data-client-id="${client.id}"><strong>${client.nombres} ${client.apellidos}</strong><small>${client.telefono || 'Sin celular registrado'}</small></button>`).join('');
+  picker.querySelector('.client-results').innerHTML = '<button type="button" data-client-id="">Cliente ocasional</button>' + clients.filter((client) => client.activo).map((client) => `<button type="button" data-client-id="${menuEscape(client.id)}"><strong>${menuEscape(client.nombres)} ${menuEscape(client.apellidos)}</strong><small>${menuEscape(client.telefono || 'Sin celular registrado')}</small></button>`).join('');
 }
 
 function syncClientClear(picker) {
@@ -56,8 +75,14 @@ function setupClientSearch() {
   const picker = document.createElement('div');
   picker.dataset.clientPicker = 'true';
   picker.className = 'client-picker';
-  picker.innerHTML = '<input type="search" data-client-search placeholder="Buscar nombre o celular" autocomplete="off" /><button type="button" class="client-clear" data-client-clear aria-label="Limpiar búsqueda" hidden>×</button><input type="hidden" name="cliente_id" value="" /><div class="client-results"></div>';
-  clientLabel.replaceChildren(document.createTextNode('Cliente'), picker);
+  picker.innerHTML = '<input id="order-client-search" name="client_search" type="search" data-client-search placeholder="Ej. María Pérez" autocomplete="off" /><button type="button" class="client-clear" data-client-clear aria-label="Limpiar búsqueda" hidden>×</button><input type="hidden" name="cliente_id" value="" /><div class="client-results"></div>';
+  const clientField = document.createElement('div');
+  clientField.className = 'order-client-field';
+  const label = document.createElement('label');
+  label.htmlFor = 'order-client-search';
+  label.textContent = 'Buscar cliente por nombre o celular';
+  clientField.append(label, picker);
+  clientLabel.replaceWith(clientField);
   const search = picker.querySelector('[data-client-search]');
   const clear = picker.querySelector('[data-client-clear]');
   search.addEventListener('focus', () => picker.querySelector('.client-results').classList.add('open'));
@@ -129,16 +154,16 @@ function renderClients() {
   if (table) table.classList.toggle('is-empty', filtered.length === 0);
   body.innerHTML = filtered.length
     ? filtered.map((client) => `<tr>
-        <td><div class="table-person"><span class="avatar peach">${(client.nombres[0] || '').toUpperCase()}${(client.apellidos[0] || '').toUpperCase()}</span><strong>${client.nombres} ${client.apellidos}</strong></div></td>
-        <td>${families.find((family) => family.id === client.familia_id)?.nombre || '—'}</td>
-        <td>${client.relacion_familiar || '—'}</td>
-        <td>${client.telefono || '—'}</td>
+        <td><div class="table-person"><span class="avatar peach">${menuEscape((client.nombres[0] || '').toUpperCase())}${menuEscape((client.apellidos[0] || '').toUpperCase())}</span><strong>${menuEscape(client.nombres)} ${menuEscape(client.apellidos)}</strong></div></td>
+        <td>${menuEscape(families.find((family) => family.id === client.familia_id)?.nombre || '—')}</td>
+        <td>${menuEscape(client.relacion_familiar || '—')}</td>
+        <td>${menuEscape(client.telefono || '—')}</td>
         <td>${formatClientDate(client.created_at)}</td>
         <td><span class="status-tag ${client.activo ? 'active-tag' : 'inactive-tag'}">${client.activo ? 'Activo' : 'Inactivo'}</span></td>
         <td>
           <div class="row-actions">
-            <button class="btn-action" data-edit-client="${client.id}" title="Editar cliente" aria-label="Editar cliente"><i data-lucide="pencil"></i></button>
-            <button class="btn-action danger" data-delete-client="${client.id}" title="Eliminar permanentemente" aria-label="Eliminar cliente"><i data-lucide="trash-2"></i></button>
+            <button type="button" class="btn-action" data-edit-client="${menuEscape(client.id)}" title="Editar cliente" aria-label="Editar cliente ${menuEscape(client.nombres)} ${menuEscape(client.apellidos)}"><i data-lucide="pencil"></i></button>
+            <button type="button" class="btn-action danger" data-delete-client="${menuEscape(client.id)}" title="Eliminar permanentemente" aria-label="Eliminar permanentemente a ${menuEscape(client.nombres)} ${menuEscape(client.apellidos)}"><i data-lucide="trash-2"></i></button>
           </div>
         </td>
       </tr>`).join('')
@@ -148,14 +173,28 @@ function renderClients() {
   refreshIcons();
 }
 
+function getClientFormError() {
+  const form = document.querySelector('#client-form');
+  let error = form.querySelector('#client-form-error');
+  if (!error) {
+    error = document.createElement('p');
+    error.id = 'client-form-error';
+    error.className = 'form-error';
+    error.setAttribute('role', 'alert');
+    form.querySelector('.modal-body').prepend(error);
+  }
+  return error;
+}
+
 function openClientModal(client = null) {
   const form = document.querySelector('#client-form');
   form.reset();
+  getClientFormError().textContent = '';
   form.elements.id.value = client?.id || '';
   form.elements.nombres.value = client?.nombres || '';
   form.elements.apellidos.value = client?.apellidos || '';
   form.elements.telefono.value = client?.telefono || '';
-  form.elements.familia.innerHTML = '<option value="">Sin familia</option>' + families.map((family) => `<option value="${family.id}">${family.nombre}</option>`).join('');
+  form.elements.familia.innerHTML = '<option value="">Sin familia</option>' + families.map((family) => `<option value="${menuEscape(family.id)}">${menuEscape(family.nombre)}</option>`).join('');
   form.elements.familia.value = client?.familia_id || '';
   form.elements.relacion_familiar.value = client?.relacion_familiar || '';
   form.elements.activo.checked = client?.activo ?? true;
@@ -202,18 +241,47 @@ async function deleteClientPermanently(id) {
 document.querySelector('#client-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
+  const errorElement = getClientFormError();
+  const submitButton = form.querySelector('[type="submit"]');
+  if (submitButton?.disabled) return;
+  errorElement.textContent = '';
+  if (!supabaseClient) {
+    errorElement.textContent = 'No hay conexión con la base de datos. Revisa la configuración e inténtalo de nuevo.';
+    return;
+  }
   const nombres = form.elements.nombres.value.trim();
   const apellidos = form.elements.apellidos.value.trim();
   const id = form.elements.id.value;
+  if (!nombres || !apellidos) {
+    errorElement.textContent = 'Escribe el nombre y los apellidos del cliente.';
+    (nombres ? form.elements.apellidos : form.elements.nombres).focus();
+    return;
+  }
   const duplicate = findDuplicateClient(nombres, apellidos, id);
   if (duplicate) {
-    showToast(`Ya existe un cliente registrado como "${duplicate.nombres} ${duplicate.apellidos}".`);
+    errorElement.textContent = `Ya existe un cliente registrado como "${duplicate.nombres} ${duplicate.apellidos}".`;
     return;
   }
   const payload = { nombres, apellidos, telefono: form.elements.telefono.value.trim() || null, familia_id: form.elements.familia.value.trim() || null, relacion_familiar: form.elements.relacion_familiar.value.trim() || null, activo: form.elements.activo.checked, updated_at: new Date().toISOString() };
-  const response = id ? await supabaseClient.from('clientes').update(payload).eq('id', id) : await supabaseClient.from('clientes').insert(payload);
-  if (response.error) { showToast('No se pudo guardar el cliente'); console.error(response.error); return; }
-  closeClientModal();
-  await loadClients();
-  showSuccessConfirmation(id ? '¡Cliente actualizado!' : '¡Cliente registrado!', 'Los datos se guardaron correctamente.', { brief: !id });
+  const originalButton = submitButton?.innerHTML || '';
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = 'Guardando…';
+  }
+  try {
+    const response = id ? await supabaseClient.from('clientes').update(payload).eq('id', id) : await supabaseClient.from('clientes').insert(payload);
+    if (response.error) throw response.error;
+    closeClientModal();
+    await loadClients();
+    showSuccessConfirmation(id ? '¡Cliente actualizado!' : '¡Cliente registrado!', 'Los datos se guardaron correctamente.', { brief: !id });
+  } catch (error) {
+    console.error(error);
+    errorElement.textContent = 'No se pudo guardar el cliente. Revisa la conexión y tus permisos.';
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.innerHTML = originalButton;
+      refreshIcons();
+    }
+  }
 });

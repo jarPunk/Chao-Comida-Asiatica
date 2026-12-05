@@ -1,0 +1,1214 @@
+/* =============================================================
+   CHAO · Sistema visual unificado
+   Se carga AL FINAL. Define un solo lenguaje para colores de
+   estado y botones, para que cada color signifique una sola cosa:
+     Rojo coral  → acción principal / marca
+     Rojo suave  → eliminar (peligro)
+     Ámbar       → pendiente / sin pagar (requiere atención)
+     Azul        → en preparación · bebidas · en mesa (información)
+     Verde       → listo · pagado · avanzar (éxito)
+   Para revertir todo: quitar el <link> de ui-system.css en index.html.
+   ============================================================= */
+
+/* ---------- Tokens (tema claro) ---------- */
+:root,
+:root[data-theme="light"] {
+  --info-ink: #2b5797;
+  --info-surface: #e8eff9;
+  --info-line: #bccde9;
+
+  --danger-ink: #a3261c;
+  --danger-surface: #fbe9e6;
+  --danger-surface-strong: #f6d3cd;
+  --danger-line: #e5b1a8;
+
+  --control-radius: 10px;
+  --control-radius-sm: 8px;
+  --focus-ring: var(--ink);
+  --primary-hover: var(--coral-dark);
+}
+
+/* ---------- Tokens (tema oscuro) ---------- */
+:root[data-theme="dark"] {
+  --info-ink: #9fbff2;
+  --info-surface: #1e293b;
+  --info-line: #354a6e;
+
+  --danger-ink: #f3a08d;
+  --danger-surface: #3a2521;
+  --danger-surface-strong: #4d2c26;
+  --danger-line: #6e3b31;
+
+  --focus-ring: #f4f1e8;
+  --primary-hover: #d95d45;
+}
+
+/* ---------- Base común de controles ---------- */
+:root[data-theme] :is(.primary-button, .secondary-button, .icon-button, .profile-chip,
+  .btn-action, .delete-button, .check-button, .payment-status, .text-button) {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  transform: none;
+}
+:root[data-theme] :is(.primary-button, .secondary-button, .delete-button, .profile-chip) {
+  border-radius: var(--control-radius);
+}
+:root[data-theme] :is(.btn-action, .icon-button.small),
+:root[data-theme] #view-pedidos .card-actions .btn-action {
+  border-radius: var(--control-radius-sm);
+}
+
+/* Sin saltos ni zoom al pasar el mouse: el cambio de color basta. */
+@media (hover: hover) {
+  :root[data-theme] :is(.primary-button, .secondary-button, .icon-button, .profile-chip,
+    .btn-action, .delete-button, .check-button, .payment-status):hover {
+    transform: none;
+  }
+}
+
+/* Foco de teclado visible e igual en todos los controles. */
+:root[data-theme] :is(button, a, input, select, textarea, summary, [role="button"]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Deshabilitado: claro que no se puede usar. */
+:root[data-theme] :is(button, .primary-button, .secondary-button):disabled,
+:root[data-theme] [aria-disabled="true"] {
+  opacity: .5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---------- Botón principal ---------- */
+@media (hover: hover) {
+  :root[data-theme] .primary-button:not(:disabled):hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+}
+
+/* ---------- Botón de acción (editar): neutro, nunca rojo ---------- */
+@media (hover: hover) {
+  :root[data-theme] .btn-action:not(.danger):hover {
+    background: var(--paper-subtle);
+    border-color: var(--control-line);
+    color: var(--ink);
+  }
+}
+
+/* ---------- Peligro (eliminar) ---------- */
+:root[data-theme] .btn-action.danger,
+:root[data-theme] .delete-button,
+:root[data-theme] .modal .delete-button,
+:root[data-theme] .delete-item-button {
+  background: var(--danger-surface);
+  border: 1px solid var(--danger-line);
+  color: var(--danger-ink);
+}
+@media (hover: hover) {
+  :root[data-theme] .btn-action.danger:hover,
+  :root[data-theme] .delete-button:hover,
+  :root[data-theme] .modal .delete-button:hover,
+  :root[data-theme] .delete-item-button:hover {
+    background: var(--danger-surface-strong);
+    border-color: var(--danger-ink);
+    color: var(--danger-ink);
+  }
+}
+
+/* ---------- Avanzar pedido / Entregado: verde = completar ---------- */
+:root[data-theme] #view-pedidos .check-button,
+:root[data-theme] .check-button {
+  background: var(--success-ink);
+  border: 1px solid var(--success-ink);
+  color: var(--panel);
+}
+@media (hover: hover) {
+  :root[data-theme] #view-pedidos .check-button:hover,
+  :root[data-theme] .check-button:hover {
+    background: color-mix(in srgb, var(--success-ink) 85%, var(--ink));
+    border-color: color-mix(in srgb, var(--success-ink) 85%, var(--ink));
+    color: var(--panel);
+  }
+}
+
+/* ---------- Pago: forma distinta además del color ----------
+   Pagado = relleno verde. Sin pagar = contorno ámbar. */
+:root[data-theme] .payment-status.paid,
+:root[data-theme] #view-pedidos .payment-status.paid,
+:root[data-theme] .order-row .payment-status.paid {
+  background: var(--success-surface);
+  border: 1px solid var(--success-line);
+  color: var(--success-ink);
+}
+:root[data-theme] .payment-status.unpaid,
+:root[data-theme] #view-pedidos .payment-status.unpaid,
+:root[data-theme] .order-row .payment-status.unpaid {
+  background: transparent;
+  border: 1px dashed var(--warning-ink);
+  color: var(--warning-ink);
+}
+@media (hover: hover) {
+  :root[data-theme] .payment-status.unpaid:hover { background: var(--warning-surface); }
+  :root[data-theme] .payment-status.paid:hover { border-color: var(--success-ink); }
+}
+
+/* ---------- Estados de pedido: un color distinto por etapa ---------- */
+:root[data-theme] :is(.status-pending, .status-pendiente):not(.board-card) {
+  background: var(--warning-surface);
+  color: var(--warning-ink);
+  border: 1px solid var(--warning-line);
+}
+:root[data-theme] :is(.status-prep, .status-preparacion):not(.board-card) {
+  background: var(--info-surface);
+  color: var(--info-ink);
+  border: 1px solid var(--info-line);
+}
+:root[data-theme] :is(.status-ready, .status-listo, .active-tag):not(.board-card) {
+  background: var(--success-surface);
+  color: var(--success-ink);
+  border: 1px solid var(--success-line);
+}
+
+:root[data-theme] #view-pedidos .board-card.status-pendiente { border-top-color: var(--warning-ink); background: var(--warning-surface); }
+:root[data-theme] #view-pedidos .board-card.status-preparacion { border-top-color: var(--info-ink); background: var(--info-surface); }
+:root[data-theme] #view-pedidos .board-card.status-listo { border-top-color: var(--success-ink); background: var(--success-surface); }
+
+/* Al pasar el mouse la tarjeta conserva el color de su estado. */
+@media (hover: hover) {
+  :root[data-theme] #view-pedidos .board-card.status-pendiente:hover { border-top-color: var(--warning-ink); }
+  :root[data-theme] #view-pedidos .board-card.status-preparacion:hover { border-top-color: var(--info-ink); }
+  :root[data-theme] #view-pedidos .board-card.status-listo:hover { border-top-color: var(--success-ink); }
+}
+
+/* ---------- Tipo de servicio ----------
+   "Para llevar" era rojo (se confundía con eliminar). Ahora neutro
+   con su ícono de bolsa; "Mesa" sigue en azul. */
+:root[data-theme] #view-pedidos .service-pill.service-takeout,
+:root[data-theme] #view-pedidos .service-pill-mini.service-takeout {
+  color: var(--ink);
+  background: var(--paper-subtle);
+  border-color: var(--line);
+}
+:root[data-theme] #view-pedidos .service-badge.service-takeout,
+:root[data-theme] #view-inicio .service-badge.service-takeout {
+  color: var(--muted);
+}
+
+/* ---------- Columna "Listo": el nombre del cliente siempre visible ----------
+   Fila 1: número · servicio · total. Fila 2: nombre completo. */
+:root[data-theme] #view-pedidos .listo-mini .mini-main {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  flex-basis: 100%;
+}
+:root[data-theme] #view-pedidos .listo-mini .mini-customer {
+  order: 3;
+  flex: 1 0 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Avanzar en modo oscuro: verde sobrio, no fosforescente ---------- */
+:root[data-theme="dark"] #view-pedidos .check-button,
+:root[data-theme="dark"] .check-button {
+  background: #3b7a5a;
+  border-color: #3b7a5a;
+  color: #f4f1e8;
+}
+@media (hover: hover) {
+  :root[data-theme="dark"] #view-pedidos .check-button:hover,
+  :root[data-theme="dark"] .check-button:hover {
+    background: #468a67;
+    border-color: #468a67;
+    color: #f4f1e8;
+  }
+}
+
+/* ---------- Filtros y pestañas: un solo estilo de "seleccionado" ----------
+   Comandas, categorías del menú y Tarjetas/Lista se marcaban de 3 formas
+   distintas. Ahora todos: fondo sólido de alto contraste. */
+:root[data-theme] :is(.segmented-control button, .menu-tabs button, .menu-layout button) {
+  border-radius: var(--control-radius-sm);
+}
+:root[data-theme] :is(.segmented-control button.active, .menu-tabs button.active, .menu-layout button[aria-pressed="true"]) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+:root[data-theme] :is(.segmented-control button.active, .menu-tabs button.active) b {
+  color: inherit;
+  opacity: .8;
+}
+
+/* ---------- Encabezado de página: una línea fina en vez de doble raya ---------- */
+:root[data-theme] .page-heading {
+  border-bottom: 1px solid var(--line);
+}
+:root[data-theme] #view-pedidos .filter-bar {
+  border-top: 0;
+}
+
+:root[data-theme] #view-menu .menu-tabs button.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+
+/* Eliminar producto: discreto (sin relleno) pero reconocible en rojo. */
+:root[data-theme] #view-menu .menu-actions .delete-item-button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--danger-ink);
+  border-radius: var(--control-radius-sm);
+}
+@media (hover: hover) {
+  :root[data-theme] #view-menu .menu-actions .delete-item-button:hover {
+    background: var(--danger-surface);
+    border-color: var(--danger-line);
+  }
+}
+
+/* Producto no disponible: se distingue de un vistazo (imagen apagada
+   y texto atenuado), sin dejar de poder editarse. */
+:root[data-theme] #view-menu .menu-item-card.unavailable > :first-child {
+  filter: grayscale(1);
+  opacity: .55;
+}
+:root[data-theme] #view-menu .menu-item-card.unavailable :is(h3, strong, .price, [class*="price"]) {
+  color: var(--muted);
+}
+:root[data-theme] #view-menu .menu-item-card.unavailable {
+  border-style: dashed;
+}
+
+/* =============================================================
+   TARJETAS DEL MENÚ
+   Orden de lectura: tipo + disponibilidad → nombre → precio(s)
+   → detalles → acciones (siempre alineadas abajo).
+   ============================================================= */
+:root[data-theme] #view-menu .menu-item-card {
+  border-radius: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+@media (hover: hover) {
+  :root[data-theme] #view-menu .menu-item-card:hover {
+    border-color: var(--control-line);
+    box-shadow: var(--shadow-sm);
+    transform: none;
+  }
+}
+:root[data-theme] #view-menu .menu-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Tipo: el mismo código de color que en Pedidos (bebida = azul). */
+:root[data-theme] #view-menu .menu-category {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-subtle);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+:root[data-theme] #view-menu .menu-category.drink {
+  background: var(--info-surface);
+  border-color: var(--info-line);
+  color: var(--info-ink);
+}
+:root[data-theme] #view-menu .menu-category.extra {
+  background: var(--gold-soft);
+  border-color: var(--line-gold);
+  color: var(--gold-dark);
+}
+
+/* Disponibilidad: pastilla legible en vez de texto diminuto. */
+:root[data-theme] #view-menu .menu-availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+:root[data-theme] #view-menu .menu-availability::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+:root[data-theme] #view-menu .menu-availability.is-on {
+  background: var(--success-surface);
+  color: var(--success-ink);
+}
+:root[data-theme] #view-menu .menu-availability.is-off {
+  background: var(--danger-surface);
+  color: var(--danger-ink);
+}
+
+:root[data-theme] #view-menu .menu-item-card h3 {
+  margin: 12px 0 8px;
+}
+
+/* Precios: lista clara "Tamaño ........ Bs 00.00", en color de texto
+   (el rojo queda reservado para acciones). */
+:root[data-theme] #view-menu .variation-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+}
+:root[data-theme] #view-menu .variation-row .price-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+:root[data-theme] #view-menu .variation-row .price-line + .price-line {
+  border-left: 0;
+  padding-left: 0;
+}
+:root[data-theme] #view-menu .price-line em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--muted);
+}
+:root[data-theme] #view-menu .price-line em::after {
+  content: '';
+  flex: 1;
+}
+:root[data-theme] #view-menu .variation-row.has-sizes .price-line::before {
+  content: none;
+}
+:root[data-theme] #view-menu .variation-row.has-sizes .price-line em {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+:root[data-theme] #view-menu .variation-row.has-sizes .price-line em::after {
+  border-bottom: 1px dotted var(--control-line);
+  opacity: .6;
+  transform: translateY(-3px);
+}
+:root[data-theme] #view-menu .price-line b {
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:root[data-theme] #view-menu .price-line.single b {
+  font-size: 20px;
+}
+
+/* Detalles secundarios */
+:root[data-theme] #view-menu .menu-item-card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+:root[data-theme] #view-menu .menu-item-card .serving-note {
+  font-size: 12px;
+}
+:root[data-theme] #view-menu .menu-preparations summary {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Acciones siempre al fondo de la tarjeta, alineadas entre tarjetas. */
+:root[data-theme] #view-menu .menu-actions {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+:root[data-theme] #view-menu .menu-actions .edit-button {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius-sm);
+  background: transparent;
+  color: var(--ink);
+  transform: none;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  :root[data-theme] #view-menu .menu-actions .edit-button:hover {
+    background: var(--paper-subtle);
+    border-color: var(--control-line);
+    color: var(--ink);
+  }
+}
+:root[data-theme] #view-menu .menu-actions .delete-item-button {
+  width: 36px;
+  height: 36px;
+}
+
+/* Imagen con más aire: el plato completo, sin recortar los palillos. */
+@media (min-width: 761px) {
+  :root[data-theme] #view-menu:not(.menu-list-view) .menu-item-card {
+    grid-template-columns: 148px minmax(0, 1fr);
+  }
+  :root[data-theme] #view-menu:not(.menu-list-view) .food-art {
+    transform: scale(.6);
+  }
+}
+:root[data-theme] #view-menu.menu-list-view .variation-row { max-width: 320px; }
+
+/* ---------- Resumen del día: mismos colores que en Pedidos ----------
+   En mesa = azul · Para llevar = neutro. */
+:root[data-theme] .legend-dot.dine { background: var(--info-ink); }
+:root[data-theme] .legend-dot.take { background: var(--control-line); }
+
+/* El foco por código (al cambiar de vista) no dibuja un recuadro;
+   el foco con teclado en controles sí se mantiene visible. */
+:root[data-theme] [tabindex="-1"]:focus,
+:root[data-theme] [tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+/* =============================================================
+   TAMAÑO MÍNIMO DE TEXTO
+   Había etiquetas de 9–10 px, difíciles de leer en cocina o en el
+   celular. Mínimo 11–12 px para todo lo que hay que leer.
+   ============================================================= */
+:root[data-theme] .eyebrow,
+:root[data-theme] .metric-label,
+:root[data-theme] .metric-trend,
+:root[data-theme] th,
+:root[data-theme] .table-panel th { font-size: 11px; }
+:root[data-theme] .live-pill { font-size: 11px; }
+:root[data-theme] .page-location,
+:root[data-theme] .client-summary span,
+:root[data-theme] .menu-results-bar span,
+:root[data-theme] .service-status { font-size: 12px; }
+:root[data-theme] td { font-size: 13px; }
+:root[data-theme] .heading-subtitle { font-size: 14px; }
+:root[data-theme] .empty-state span { font-size: 13px; }
+
+/* Pedidos: botones y estados de la tarjeta, legibles de un vistazo. */
+:root[data-theme] #view-pedidos .board-card-bottom .payment-status,
+:root[data-theme] #view-pedidos .check-button:not(.mini) { font-size: 12px; }
+:root[data-theme] #view-pedidos .listo-mini .payment-status.mini,
+:root[data-theme] #view-pedidos .listo-mini .check-button.mini,
+:root[data-theme] #view-pedidos .listo-mini .mini-total { font-size: 11px; }
+:root[data-theme] #view-pedidos .listo-mini .mini-customer { font-size: 13px; }
+
+/* =============================================================
+   IMÁGENES DE LOS PLATOS
+   Ilustración con el estilo de CHAO — tazón blanco con
+      borde azul sobre mesa de madera cálida.
+   ============================================================= */
+/* Mesa de madera detrás de los platos ilustrados */
+#view-menu .menu-visual:is(.dish-rice, .dish-noodles, .dish-gyoza, .dish-chicken-extra),
+#order-modal .order-product-card .menu-visual:is(.dish-rice, .dish-noodles, .dish-gyoza, .dish-chicken-extra) {
+  background:
+    repeating-linear-gradient(98deg, rgb(255 255 255 / 4%) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(96deg, rgb(0 0 0 / 6%) 0 1px, transparent 1px 23px),
+    linear-gradient(160deg, #a8764a, #7d5232);
+}
+
+/* Tazón blanco con borde azul tipo porcelana */
+#view-menu .menu-visual .food-plate,
+#order-modal .order-product-card .menu-visual .food-plate {
+  background: #fdfcf8;
+  border: 3px solid #2d5a9e;
+  box-shadow:
+    0 10px 14px rgb(40 22 8 / 35%),
+    inset 0 0 0 4px #fdfcf8,
+    inset 0 0 0 6px #6d91c7,
+    inset 0 0 0 9px #fdfcf8,
+    inset 0 0 0 10px #2d5a9e;
+}
+
+/* =============================================================
+   REFRESCOS — mismo estilo que los platos: vaso sobre la mesa de
+   madera, jugo con brillo, condensación y rodaja de fruta del
+   color del jugo (--juice viene de drink-colors.js).
+   ============================================================= */
+#view-menu .menu-visual[class*="beverage-"],
+.drink-color-preview .menu-visual[class*="beverage-"],
+#order-modal .order-product-card[data-kind="drink"] .menu-visual[class*="beverage-"],
+:root:not([data-theme="light"]) #order-modal .order-product-card[data-kind="drink"] .menu-visual[class*="beverage-"] {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 18%, rgb(255 236 200 / 22%), transparent 70%),
+    repeating-linear-gradient(98deg, rgb(255 255 255 / 4%) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(96deg, rgb(0 0 0 / 6%) 0 1px, transparent 1px 23px),
+    linear-gradient(160deg, #a8764a, #7d5232);
+}
+
+/* Vaso derecho, como en una foto (anula la inclinación anterior). */
+#view-menu .drink-art,
+.drink-color-preview .drink-art { rotate: 7deg; }
+
+/* Sombra del vaso sobre la mesa */
+.menu-visual[class*="beverage-"] .drink-art::after {
+  bottom: -6px;
+  left: 12px;
+  width: 104px;
+  height: 14px;
+  background: rgb(30 15 5 / 45%);
+  filter: blur(4px);
+}
+
+/* Vidrio: más transparente, con reflejo y gotitas de condensación */
+.menu-visual[class*="beverage-"] .drink-glass {
+  border: 2px solid rgb(255 255 255 / 75%);
+  border-top: 3px solid rgb(255 255 255 / 95%);
+  border-radius: 6px 6px 18px 18px;
+  background:
+    radial-gradient(circle at 30% 40%, rgb(255 255 255 / 55%) 0 1.2px, transparent 1.8px) 0 0 / 11px 13px,
+    radial-gradient(circle at 70% 70%, rgb(255 255 255 / 45%) 0 1px, transparent 1.6px) 5px 6px / 13px 11px,
+    rgb(255 255 255 / 16%);
+  box-shadow:
+    inset 6px 0 0 rgb(255 255 255 / 28%),
+    inset -3px 0 0 rgb(0 0 0 / 8%),
+    0 2px 0 rgb(255 255 255 / 30%);
+}
+.menu-visual[class*="beverage-"] .drink-glass::after {
+  top: 10px;
+  bottom: 14px;
+  left: 8px;
+  width: 7px;
+  background: linear-gradient(rgb(255 255 255 / 85%), rgb(255 255 255 / 25%));
+  z-index: 2;
+}
+
+/* Jugo: degradado con profundidad y superficie iluminada */
+.menu-visual[class*="beverage-"] .drink-liquid {
+  inset: 20px 0 0;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 18%), transparent 35%, transparent 70%, rgb(0 0 0 / 14%)),
+    linear-gradient(var(--juice), var(--juice-dark));
+}
+.menu-visual[class*="beverage-"] .drink-liquid::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--juice) 65%, white);
+  opacity: .9;
+}
+
+/* Hielo con brillo */
+.menu-visual[class*="beverage-"] .drink-ice {
+  background: linear-gradient(135deg, rgb(255 255 255 / 70%), rgb(255 255 255 / 20%));
+  border: 1px solid rgb(255 255 255 / 85%);
+  z-index: 1;
+}
+
+/* Bombilla roja tipo cafetería */
+.menu-visual[class*="beverage-"] .drink-straw {
+  background: repeating-linear-gradient(180deg, #fdfaf3 0 9px, #c9452e 9px 15px);
+  border-color: rgb(255 255 255 / 70%);
+}
+
+/* Rodaja de fruta en el borde, del color de cada refresco (en todos) */
+.menu-visual[class*="beverage-"] .drink-garnish {
+  display: block;
+  top: 18px;
+  left: 2px;
+  border: 4px solid var(--juice-dark);
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--juice) 40%, white) 0 18%, transparent 19%),
+    repeating-conic-gradient(var(--juice) 0deg 40deg, color-mix(in srgb, var(--juice) 35%, white) 40deg 45deg);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 60%), 0 3px 4px rgb(30 15 5 / 25%);
+}
+/* La cola no lleva fruta */
+.menu-visual.beverage-cola .drink-garnish { display: none; }
+
+/* =============================================================
+   VENTANA "REGISTRAR PEDIDO"
+   Objetivo: ver los productos de inmediato, agregar con un toque,
+   y no perder nunca de vista la comanda ni el total.
+   ============================================================= */
+
+/* Cliente: buscador y "Nuevo cliente" en una sola fila (ocupa la mitad de alto) */
+:root[data-theme] #order-modal .client-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 8px;
+  align-items: start;
+}
+:root[data-theme] #order-modal .client-picker > [data-client-search] { grid-column: 1; grid-row: 1; min-height: 44px; }
+:root[data-theme] #order-modal .client-picker .quick-client-button {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  min-height: 44px;
+  justify-content: center;
+}
+:root[data-theme] #order-modal .client-picker .client-clear { top: 7px; right: 173px; }
+:root[data-theme] #order-modal .client-picker .client-results { grid-column: 1 / -1; }
+:root[data-theme] #order-form .order-client-field > label { font-size: 12px; }
+
+/* Tipo de pedido: seleccionado en neutro (rojo = solo acción principal) */
+:root[data-theme] #order-modal .order-type-option:has(:checked) {
+  border-color: var(--ink);
+  background: var(--paper-subtle);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+:root[data-theme] #order-modal .order-type-option:has(:checked) strong { color: var(--ink); }
+:root[data-theme] #order-modal .order-type-option input { accent-color: var(--ink); }
+:root[data-theme] #order-modal .order-type-option small { font-size: 11px; }
+
+/* Pestañas Platos / Bebidas / Extras: mismo "seleccionado" que el resto de la app */
+:root[data-theme] #order-modal .order-category-filters button.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+:root[data-theme] #order-modal .order-category-filters button:active { transform: none; }
+
+/* Tarjetas de producto: mismo fondo para todas; el tipo lo indica la etiqueta */
+:root[data-theme] #order-modal .order-product-card,
+:root[data-theme] #order-modal .order-product-card[data-kind] {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+@media (hover: hover) {
+  :root[data-theme] #order-modal .order-product-card:hover {
+    border-color: var(--control-line);
+    transform: none;
+  }
+}
+:root[data-theme] #order-modal .order-product-card .order-card-name,
+:root[data-theme] #order-modal .order-product-card[data-kind] .order-card-name { color: var(--ink); font-weight: 700; }
+:root[data-theme] #order-modal .order-product-card .order-card-price,
+:root[data-theme] #order-modal .order-product-card[data-kind] .order-card-price { color: var(--ink); font-size: 15px; }
+
+/* Botón "+" grande y claro (antes 23 px, difícil de tocar) */
+:root[data-theme] #order-modal .order-card-price > span,
+:root[data-theme] #order-modal .order-product-card[data-kind] .order-card-add {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--coral);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  :root[data-theme] #order-modal .order-product-card:hover .order-card-add { background: var(--primary-hover); }
+}
+
+/* Producto ya agregado: borde verde + contador verde = "está en la comanda" */
+:root[data-theme] #order-modal .order-product-card.has-selection {
+  border-color: var(--success-ink);
+  box-shadow: inset 0 0 0 1px var(--success-ink);
+}
+:root[data-theme] #order-modal .order-card-count {
+  background: var(--success-ink);
+  color: var(--panel);
+  font-weight: 800;
+}
+:root[data-theme] #order-modal .order-product-card[data-kind] .order-card-remove {
+  background: var(--danger-surface);
+  color: var(--danger-ink);
+  border: 1px solid var(--danger-line);
+}
+
+/* Escritorio: el catálogo se desplaza por dentro, así la comanda y el total
+   quedan siempre a la vista a la derecha. */
+@media (min-width: 961px) {
+  :root[data-theme] #order-modal .order-catalog-grid {
+    max-height: min(46vh, 430px);
+    overflow-y: auto;
+    padding: 2px 6px 2px 2px;
+    scrollbar-gutter: stable;
+  }
+  :root[data-theme] #order-modal .comanda-title {
+    border-bottom: 1px solid var(--line);
+  }
+}
+:root[data-theme] #order-modal .order-catalog-hint { font-size: 12px; color: var(--muted); }
+
+/* Arreglo: con desplazamiento interno, las filas no deben encogerse
+   (si no, se ocultan el nombre y el precio de cada producto). */
+@media (min-width: 961px) {
+  :root[data-theme] #order-modal .order-catalog-grid {
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+  }
+}
+
+/* dark-mode.css marca el tipo seleccionado en coral con !important;
+   hace falta !important para dejarlo en neutro como el resto. */
+:root[data-theme] #order-modal .order-type-option:has(input:checked) {
+  border: 1px solid var(--ink) !important;
+  background: var(--paper-subtle) !important;
+  box-shadow: inset 0 0 0 1px var(--ink) !important;
+}
+
+/* Etiqueta de tipo en el catálogo del pedido: igual que en la carta */
+:root[data-theme] #order-modal .order-product-card[data-kind="dish"]::after {
+  background: var(--paper-subtle);
+  color: var(--muted);
+  border-color: var(--line);
+}
+:root[data-theme] #order-modal .order-product-card[data-kind="extra"]::after {
+  background: var(--gold-soft);
+  color: var(--gold-dark);
+  border-color: var(--line-gold);
+}
+
+/* =============================================================
+   PLATOS ILUSTRADOS — parecidos a las fotos reales de CHAO
+   Tazón de porcelana blanca con franja azul decorada, fideos
+   salteados en soya, chicharrón dorado con salsa, cebollín
+   picado encima y palillos oscuros. Aplica en la carta, en la
+   ventana de pedido y en la vista previa del producto.
+   ============================================================= */
+
+/* Fondo de madera también en la ventana de pedido (claro y oscuro) */
+:root[data-theme] #order-modal .order-product-card[data-kind] .menu-visual:is(.dish-rice, .dish-noodles, .dish-gyoza, .dish-chicken-extra) {
+  background:
+    repeating-linear-gradient(98deg, rgb(255 255 255 / 4%) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(96deg, rgb(0 0 0 / 6%) 0 1px, transparent 1px 23px),
+    linear-gradient(160deg, #a8764a, #7d5232);
+}
+
+/* Cuerpo del tazón: porcelana blanca con franja azul y motivo de puntos */
+.menu-visual.deep-dish .food-plate::before {
+  background:
+    linear-gradient(90deg, rgb(20 30 60 / 16%), transparent 28%, transparent 66%, rgb(20 30 60 / 20%)),
+    radial-gradient(circle, #1f4c8f 0 2.4px, transparent 2.9px) 0 52% / 11px 12px repeat-x,
+    linear-gradient(#fdfcf8 0 30%, #1f4c8f 30% 36%, transparent 36% 64%, #1f4c8f 64% 70%, #fdfcf8 70%),
+    #fdfcf8;
+  border-bottom: 4px solid #c3cad6;
+}
+
+/* Palillos lacados oscuros */
+.menu-visual .chopstick {
+  background: linear-gradient(90deg, #24150e, #4b2f20 55%, #2a1810);
+  box-shadow: 2px 3px 3px rgb(20 10 5 / 35%);
+}
+
+/* Fideos salteados en salsa de soya (no en caldo claro) */
+.menu-visual.deep-dish.dish-noodles .food-serving,
+.menu-visual.dish-noodles .food-serving {
+  background: radial-gradient(ellipse at 42% 35%, #8e5428, #5a3117 85%);
+  border-color: #4d2a13;
+}
+.menu-visual .dish-broth {
+  background: radial-gradient(ellipse at 42% 30%, #7f4a22, #4e2b14 80%);
+}
+.menu-visual.deep-dish.dish-noodles .noodle-strand,
+.menu-visual.dish-noodles .noodle-strand {
+  border-color: #9a5a26 #b8732f #7c4419 #c98a45;
+  box-shadow: 0 1px 1px rgb(40 18 5 / 45%), inset 0 1px 0 rgb(255 210 150 / 45%);
+}
+
+/* Ramen: caldo y fideos amarillos, cerdo con borde rojo, huevo jugoso */
+.menu-visual.dish-profile-ramen .dish-broth {
+  background: radial-gradient(ellipse at 42% 30%, #d49a55, #94582b 80%);
+}
+.menu-visual.dish-profile-ramen .noodle-strand {
+  border-color: #f1d28c #ddb265 #e8c47a #f6dc9c;
+}
+.menu-visual .ramen-pork {
+  background: linear-gradient(#f0c9a8 0 55%, #c2412d 56%);
+  box-shadow: inset 0 2px 0 #fbe2c9, 1px 2px 2px rgb(60 20 10 / 35%);
+}
+.menu-visual .ramen-egg {
+  background: radial-gradient(circle at 50% 48%, #f08a1c 0 26%, #fff6d6 28% 72%, #e0c58a 75%);
+}
+
+/* Chicharrón: trozos dorados irregulares con brillo de salsa */
+.menu-visual.crispy-chicken .food-piece,
+.menu-visual .mixed-chicken .food-piece,
+.menu-visual.dish-chicken-extra .food-piece {
+  border: 0;
+  border-radius: 44% 56% 38% 52% / 50% 42% 58% 48%;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 220 140 / 85%) 0 14%, transparent 30%),
+    radial-gradient(circle at 68% 72%, rgb(170 50 20 / 70%) 0 18%, transparent 36%),
+    linear-gradient(135deg, #e09a45, #a8521f 70%, #7e3814);
+  box-shadow: inset -2px -2px 0 rgb(70 25 5 / 22%), 1px 2px 3px rgb(50 20 5 / 45%);
+}
+
+/* Pollo en tiras / cubos: más tostado y brillante */
+.menu-visual :is(.long-chicken, .kung-chicken, .small-chicken, .chaufa-chicken) {
+  background: linear-gradient(135deg, #c97a3a, #8a4519);
+  box-shadow: inset 0 1px 0 rgb(255 200 140 / 60%), 1px 2px 2px rgb(50 20 5 / 40%);
+}
+
+/* Arroz chaufa: arroz salteado tostado con huevo */
+.menu-visual.dish-rice .food-serving {
+  background: radial-gradient(ellipse at 43% 22%, #e2b26a, #b9803d 65%, #92602c);
+}
+.menu-visual .rice-grain {
+  background: #f0cc85;
+  box-shadow: 3px 8px 0 #d9a65c, -9px 6px 0 #e8bd76;
+}
+
+/* Cebollín picado y huevo por encima (como en las fotos) */
+.menu-visual:is(.dish-noodles, .dish-rice):not(.dish-gyoza) .food-serving::after {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  z-index: 8;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #5fa83c 0 1.7px, transparent 2.3px) 0 0 / 17px 19px,
+    radial-gradient(circle, #a6d86c 0 1.3px, transparent 1.9px) 8px 9px / 23px 17px,
+    radial-gradient(ellipse, #2f6b25 0 1.4px, transparent 2px) 4px 13px / 29px 23px;
+}
+.menu-visual.dish-rice .food-serving::after {
+  background:
+    radial-gradient(circle, #5fa83c 0 1.7px, transparent 2.3px) 0 0 / 17px 19px,
+    radial-gradient(circle, #f4c840 0 2.2px, transparent 2.8px) 5px 7px / 21px 23px,
+    radial-gradient(circle, #a6d86c 0 1.3px, transparent 1.9px) 9px 3px / 23px 17px;
+}
+
+/* Ajuste: chicharrón dorado-crujiente (no rojo ni redondo) y fideos
+   un tono más claros, como en las fotos. */
+.menu-visual.crispy-chicken .food-piece,
+.menu-visual .mixed-chicken .food-piece,
+.menu-visual.dish-chicken-extra .food-piece {
+  width: 27px;
+  height: 19px;
+  border-radius: 38% 62% 30% 58% / 55% 35% 65% 45%;
+  background:
+    radial-gradient(circle at 30% 30%, rgb(255 228 160 / 90%) 0 10%, transparent 24%),
+    radial-gradient(circle at 70% 40%, rgb(255 214 130 / 70%) 0 8%, transparent 20%),
+    radial-gradient(circle at 55% 75%, rgb(150 60 20 / 45%) 0 14%, transparent 30%),
+    linear-gradient(140deg, #eab055, #c47a2c 60%, #9a5520);
+}
+.menu-visual.deep-dish.dish-noodles .food-serving,
+.menu-visual.dish-noodles .food-serving {
+  background: radial-gradient(ellipse at 42% 35%, #a2652f, #6d3d1c 85%);
+}
+.menu-visual .dish-broth {
+  background: radial-gradient(ellipse at 42% 30%, #94592a, #613519 80%);
+}
+.menu-visual.deep-dish.dish-noodles .noodle-strand,
+.menu-visual.dish-noodles .noodle-strand {
+  border-color: #b06d32 #cf8f4b #96561f #dca05d;
+}
+.menu-visual.dish-profile-ramen .noodle-strand {
+  border-color: #f1d28c #ddb265 #e8c47a #f6dc9c;
+}
+
+/* =============================================================
+   VISTA DE TRES CUARTOS (como en las fotos)
+   Los tazones de fideos se veían desde arriba (un círculo plano).
+   Ahora la boca del tazón es una elipse y la comida sobresale
+   amontonada por encima del borde. (Había una regla en
+   menu-visual.css que ya lo intentaba, pero otra más específica
+   la anulaba.)
+   ============================================================= */
+.menu-visual.deep-dish.dish-noodles .food-plate {
+  top: 62px;
+  left: 14px;
+  width: 172px;
+  height: 86px;
+  overflow: visible;
+}
+.menu-visual.deep-dish.dish-noodles .food-serving {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 94px;
+  border-radius: 50% 50% 44% 44% / 68% 68% 32% 32%;
+  box-shadow: 0 4px 3px rgb(60 30 10 / 30%), inset 0 3px 6px rgb(255 210 150 / 18%);
+}
+.menu-visual.deep-dish.dish-noodles .food-serving::before {
+  border-radius: 50% 50% 44% 44% / 68% 68% 32% 32%;
+}
+.menu-visual.deep-dish.dish-noodles .food-serving::after {
+  border-radius: 50% 50% 44% 44% / 68% 68% 32% 32%;
+}
+
+/* Ramen: es sopa, el contenido queda más bajo dentro del tazón */
+.menu-visual.deep-dish.dish-profile-ramen .food-serving {
+  height: 72px;
+  bottom: 16px;
+  border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+}
+
+/* Pared delantera del tazón por delante de la comida: la boca del
+   tazón (elipse) se recorta con una máscara, así los fideos se ven
+   DENTRO del tazón y sobresaliendo por encima del borde. */
+.menu-visual.deep-dish.dish-noodles .food-plate::before {
+  z-index: 9;
+  left: 2px;
+  right: 2px;
+  bottom: -18px;
+  height: 66px;
+  border-radius: 6% 6% 48% 48% / 8% 8% 80% 80%;
+  -webkit-mask: radial-gradient(ellipse 86px 43px at 50% 0, transparent 97%, #000 100%);
+          mask: radial-gradient(ellipse 86px 43px at 50% 0, transparent 97%, #000 100%);
+  background:
+    linear-gradient(90deg, rgb(20 30 60 / 18%), transparent 26%, transparent 68%, rgb(20 30 60 / 24%)),
+    radial-gradient(ellipse 86px 43px at 50% 0, transparent 97%, #ffffff 97.5% 106%, transparent 106%),
+    radial-gradient(circle, #1f4c8f 0 2.2px, transparent 2.7px) 0 62% / 10px 11px repeat-x,
+    radial-gradient(ellipse 120% 95% at 50% -18%, transparent 66%, #1f4c8f 66% 70%, transparent 70% 84%, #1f4c8f 84% 87%, transparent 87%),
+    #fdfcf8;
+  border-bottom: 4px solid #c3cad6;
+}
+/* Franja azul curva que sigue la forma del tazón */
+.menu-visual.deep-dish.dish-noodles .food-plate::before {
+  background:
+    linear-gradient(90deg, rgb(20 30 60 / 18%), transparent 26%, transparent 68%, rgb(20 30 60 / 24%)),
+    radial-gradient(ellipse 86px 43px at 50% 0, transparent 97%, #ffffff 97.5% 106%, transparent 106%),
+    radial-gradient(ellipse 95px 50px at 50% 0, transparent 98%, #1f4c8f 98% 104%, #dce7f6 104% 116%, #1f4c8f 116% 121%, transparent 121%),
+    #fdfcf8;
+}
+
+/* Extra de chicharrón: plato visto de lado (no un círculo desde arriba),
+   con los trozos amontonados en el centro. */
+.menu-visual.dish-chicken-extra .food-plate {
+  top: 66px;
+  left: 14px;
+  width: 172px;
+  height: 84px;
+  overflow: visible;
+}
+.menu-visual.dish-chicken-extra .food-serving {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: 118px;
+  height: 62px;
+  border-radius: 50%;
+  overflow: visible;
+}
+.menu-visual.dish-chicken-extra .food-serving::after { content: none; }
+.menu-visual.dish-chicken-extra .piece-one   { top: 2%;  left: 24%; }
+.menu-visual.dish-chicken-extra .piece-two   { top: 34%; left: 54%; }
+.menu-visual.dish-chicken-extra .piece-three { top: 0;   left: 52%; }
+.menu-visual.dish-chicken-extra .piece-four  { top: 40%; left: 14%; }
+.menu-visual.dish-chicken-extra .piece-five  { top: 52%; left: 38%; }
+.menu-visual.dish-chicken-extra .piece-six   { top: 22%; left: 36%; }
+
+/* =============================================================
+   MODO OSCURO MÁS VIVO
+   Antes: base gris-verdosa con poco contraste y estados barrosos.
+   Ahora: carbón cálido (combina con la madera y el rojo CHAO),
+   capas bien diferenciadas y colores de estado intensos.
+   ============================================================= */
+:root[data-theme="dark"] {
+  --paper: #13100e;
+  --paper-subtle: #1d1815;
+  --panel: #251f1b;
+  --line: #3f352e;
+  --control-line: #75655a;
+  --ink: #f8f1e7;
+  --muted: #c6b8a9;
+
+  --coral: #d4482e;
+  --primary-hover: #e65a3e;
+  --coral-dark: #ff9070;
+  --coral-soft: #401f17;
+  --coral-glow: rgb(212 72 46 / 30%);
+
+  --gold: #e2b65c;
+  --gold-dark: #f3cf7e;
+  --gold-soft: #3b2d14;
+  --line-gold: #6b5326;
+
+  --success-ink: #6fe08f;
+  --success-surface: #15301e;
+  --success-line: #2e6b42;
+  --mint: #15301e;
+  --sage: #6fe08f;
+
+  --warning-ink: #ffc24d;
+  --warning-surface: #3a2a0d;
+  --warning-line: #7a5a1c;
+  --yellow: #ffc24d;
+  --amber-soft: #3a2a0d;
+
+  --info-ink: #8ab8ff;
+  --info-surface: #16253f;
+  --info-line: #2f4d80;
+
+  --danger-ink: #ff8e78;
+  --danger-surface: #3d1c17;
+  --danger-surface-strong: #55251d;
+  --danger-line: #7a3328;
+
+  --chart-secondary: #75655a;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 35%);
+  --shadow: 0 14px 32px rgb(0 0 0 / 40%);
+  --shadow-hover: 0 18px 40px rgb(0 0 0 / 48%);
+}
+
+/* Superficies que tenían colores fijos verdosos */
+:root[data-theme="dark"] #main-sidebar,
+:root[data-theme="dark"] .login-story { background: #0d0a08; }
+:root[data-theme="dark"] .topbar { background: rgb(19 16 14 / 90%); }
+:root[data-theme="dark"] :is(.secondary-button, .icon-button, .profile-chip, .search-field, input, select, textarea) {
+  background: var(--paper-subtle);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] :is(.search-field input, .menu-search input, .date-picker input) { background: transparent; }
+@media (hover: hover) {
+  :root[data-theme="dark"] :is(.secondary-button, .icon-button, .profile-chip):hover {
+    background: #2e2621;
+    border-color: var(--control-line);
+  }
+  :root[data-theme="dark"] :is(tbody tr, .order-row, .metric-card, .menu-item-card):hover { background: #2b241f; }
+  :root[data-theme="dark"] #view-pedidos .board-card:hover { filter: brightness(1.08); }
+}
+
+/* Tarjeta destacada "Pedidos de hoy": brasa roja en vez de verde opaco */
+:root[data-theme="dark"] .metric-card.highlight {
+  background: linear-gradient(145deg, #5a2114, #2c140e);
+  border-color: #7a3320;
+}
+
+/* Botón de avanzar pedido: verde vivo con texto blanco legible */
+:root[data-theme="dark"] #view-pedidos .check-button,
+:root[data-theme="dark"] .check-button {
+  background: #1b8048;
+  border-color: #1b8048;
+  color: #ffffff;
+}
+@media (hover: hover) {
+  :root[data-theme="dark"] #view-pedidos .check-button:hover,
+  :root[data-theme="dark"] .check-button:hover {
+    background: #21944f;
+    border-color: #21944f;
+    color: #ffffff;
+  }
+}
+
+/* Estado del servicio y avatar */
+:root[data-theme="dark"] .service-status { background: var(--success-surface); border-color: var(--success-line); color: var(--success-ink); }
+:root[data-theme="dark"] .status-dot,
+:root[data-theme="dark"] .live-pill span { background: var(--success-ink); }
+:root[data-theme="dark"] .avatar { background: var(--coral-soft); color: var(--coral-dark); border-color: #6a2e20; }
+
+/* Ventanas (modales) */
+:root[data-theme="dark"] .modal { background: var(--panel); border-color: var(--line); }
+:root[data-theme="dark"] :is(.modal-header, .modal-footer) { background: var(--panel); border-color: var(--line); }
+:root[data-theme="dark"] #order-modal :is(.order-details, .order-notes) { background: var(--paper-subtle); border-color: var(--line); }
+:root[data-theme="dark"] #order-modal .selected-order-item,
+:root[data-theme="dark"] #order-modal .selected-order-item.is-drink {
+  background: var(--paper-subtle);
+  border-color: var(--line);
+}
+
+/* =============================================================
+   ARROZ CHAUFA — montón de arroz DENTRO del tazón (vista de lado),
+   no un domo redondo apoyado encima. Pollo en cubitos, no palitos.
+   ============================================================= */
+.menu-visual.deep-dish.dish-rice .food-plate {
+  top: 62px;
+  left: 14px;
+  width: 172px;
+  height: 86px;
+  overflow: visible;
+}
+.menu-visual.deep-dish.dish-rice .food-serving {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: 148px;
+  height: 86px;
+  border-radius: 46% 54% 42% 48% / 74% 68% 32% 26%;
+  overflow: hidden;
+}
+.menu-visual.deep-dish.dish-rice .food-serving::after {
+  border-radius: 46% 54% 42% 48% / 74% 68% 32% 26%;
+}
+/* Misma pared delantera de porcelana que los tazones de fideos */
+.menu-visual.deep-dish.dish-rice .food-plate::before {
+  z-index: 9;
+  left: 2px;
+  right: 2px;
+  bottom: -18px;
+  height: 66px;
+  border-radius: 6% 6% 48% 48% / 8% 8% 80% 80%;
+  -webkit-mask: radial-gradient(ellipse 86px 43px at 50% 0, transparent 97%, #000 100%);
+          mask: radial-gradient(ellipse 86px 43px at 50% 0, transparent 97%, #000 100%);
+  background:
+    linear-gradient(90deg, rgb(20 30 60 / 18%), transparent 26%, transparent 68%, rgb(20 30 60 / 24%)),
+    radial-gradient(ellipse 86px 43px at 50% 0, transparent 97%, #ffffff 97.5% 106%, transparent 106%),
+    radial-gradient(ellipse 95px 50px at 50% 0, transparent 98%, #1f4c8f 98% 104%, #dce7f6 104% 116%, #1f4c8f 116% 121%, transparent 121%),
+    #fdfcf8;
+  border-bottom: 4px solid #c3cad6;
+}
+/* Pollo en cubitos dorados */
+.menu-visual .chaufa-chicken {
+  width: 15px;
+  height: 11px;
+  border-radius: 4px;
+}
+/* Verduras del chaufa un poco más visibles */
+.menu-visual.dish-rice .fine-vegetable { height: 5px; z-index: 6; }
+
+/* =============================================================
+   CAMARONES — rosados-naranjas, con franjas, más grandes y por
+   ENCIMA de los fideos o el arroz, para que se noten.
+   ============================================================= */
+.menu-visual .shrimp,
+.menu-visual.dish-profile-tallarin-saltado .shrimp,
+.menu-visual.dish-profile-tallarin-camaron .shrimp {
+  z-index: 7;
+  width: 32px;
+  height: 30px;
+  border: 9px solid #ff7f50;
+  border-right: 6px solid transparent;
+  border-top-color: #ffb08a;
+  border-left-color: #f2683a;
+  filter: drop-shadow(0 2px 2px rgb(60 20 5 / 55%));
+}
+.menu-visual .shrimp::before {
+  /* franjas blancas del caparazón */
+  left: 2px;
+  top: -6px;
+  width: 3px;
+  height: 9px;
+  background: rgb(255 255 255 / 75%);
+  transform: rotate(-30deg);
+  box-shadow: 8px 2px 0 rgb(255 255 255 / 70%), 13px 10px 0 rgb(255 255 255 / 60%);
+}
+.menu-visual .shrimp::after {
+  background: #e04a22;
+}
+.menu-visual.dish-profile-tallarin-saltado .shrimp-one,
+.menu-visual.dish-profile-tallarin-camaron .shrimp-one { left: 14%; top: 18%; transform: rotate(24deg); }
+.menu-visual.dish-profile-tallarin-saltado .shrimp-two,
+.menu-visual.dish-profile-tallarin-camaron .shrimp-two { left: 58%; top: 26%; transform: rotate(-36deg); }
+.menu-visual.dish-profile-tallarin-saltado .shrimp-three,
+.menu-visual.dish-profile-tallarin-camaron .shrimp-three { left: 36%; top: 52%; transform: rotate(155deg); }
+.menu-visual.dish-rice .shrimp-one { left: 12%; top: 22%; }
+.menu-visual.dish-rice .shrimp-two { left: 60%; top: 20%; }
+.menu-visual.dish-rice .shrimp-three { left: 36%; top: 48%; }
