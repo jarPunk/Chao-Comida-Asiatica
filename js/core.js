@@ -71,6 +71,19 @@ function updateCurrentDate() {
   if (ordersDatePicker) ordersDatePicker.value = selectedOrdersDate;
 }
 
+// Si la app queda abierta pasada la medianoche, avanza al nuevo día
+// (solo cuando se estaba viendo "hoy"; una fecha elegida a mano se respeta).
+let currentBoliviaDay = getBoliviaDateValue();
+window.setInterval(() => {
+  const today = getBoliviaDateValue();
+  if (today === currentBoliviaDay) return;
+  const followToday = !selectedOrdersDate || selectedOrdersDate === currentBoliviaDay;
+  currentBoliviaDay = today;
+  if (followToday) selectedOrdersDate = today;
+  updateCurrentDate();
+  if (followToday && typeof loadOrders === 'function') loadOrders();
+}, 60000);
+
 function getBoliviaDayRange(dateValue = selectedOrdersDate || getBoliviaDateValue()) {
   const start = new Date(`${dateValue}T00:00:00-04:00`);
   const end = new Date(start);
@@ -119,6 +132,13 @@ updateThemeToggle();
 function showToast(message = 'Pedido actualizado') {
   const toast = document.querySelector('#toast');
   toast.querySelector('span').textContent = message;
+  // Un aviso nuevo cancela el "Deshacer" pendiente para que no aparezca en otro mensaje.
+  const action = toast.querySelector('.toast-action');
+  if (action) { action.hidden = true; action.onclick = null; }
+  if (typeof pendingOrderRemoval !== 'undefined' && pendingOrderRemoval) {
+    window.clearTimeout(pendingOrderRemoval.timer);
+    pendingOrderRemoval = null;
+  }
   toast.classList.add('show');
   window.clearTimeout(showToast.timeout);
   showToast.timeout = window.setTimeout(() => toast.classList.remove('show'), 2300);

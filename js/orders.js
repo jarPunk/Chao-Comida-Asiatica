@@ -3,7 +3,7 @@ function mapOrder(row) {
   const customer = row.clientes ? `${row.clientes.nombres} ${row.clientes.apellidos}` : 'Cliente ocasional';
   const items = (row.detalle_pedido || []).map((detail) => {
     const product = detail.productos?.nombre || 'Producto';
-    const productData = products.find((item) => item.nombre === product);
+    const productData = productForDetail(detail);
     const size = findOrderSize(productData, detail);
     const sizeLabel = size?.nombre ? ` · ${size.nombre}` : '';
     const variation = detail.variaciones?.nombre && detail.variaciones.nombre !== 'Normal' ? ` ${detail.variaciones.nombre}` : '';
@@ -25,24 +25,44 @@ function mapOrder(row) {
   };
 }
 
+// Busca el producto de una línea de pedido por ID (y por nombre solo como respaldo).
+function productForDetail(detail) {
+  const id = detail.producto_id ?? detail.productos?.id;
+  if (id != null) {
+    const byId = products.find((item) => String(item.id) === String(id));
+    if (byId) return byId;
+  }
+  const name = detail.productos?.nombre;
+  return name ? products.find((item) => item.nombre === name) : undefined;
+}
+
+function isDrinkDetail(detail) {
+  return (productForDetail(detail)?.tipo || detail.productos?.tipo) === 'BEBIDA';
+}
+
 function findOrderSize(product, detail) {
   const sizes = product?.producto_tamanos || [];
   return sizes.find((item) => String(item.id) === String(detail.tamano_id))
     || sizes.find((item) => Number(item.precio) === Number(detail.precio_unitario));
 }
 
+let loadOrdersRequestId = 0;
+
 async function loadOrders() {
   if (!supabaseClient || !isAuthenticated) return;
   selectedOrdersDate = selectedOrdersDate || getBoliviaDateValue();
+  const requestId = ++loadOrdersRequestId;
   const { start, end } = getBoliviaDayRange();
   const orderQuery = (includeSize) => supabaseClient
     .from('pedidos')
-    .select(`id, numero_ticket, tipo_pedido, estado, estado_pago, total, notas, created_at, clientes(nombres, apellidos), mesas(numero), detalle_pedido(cantidad, ${includeSize ? 'tamano_id, ' : ''}precio_unitario, productos(nombre), variaciones(nombre))`)
+    .select(`id, numero_ticket, tipo_pedido, estado, estado_pago, total, notas, created_at, clientes(nombres, apellidos), mesas(numero), detalle_pedido(cantidad, ${includeSize ? 'tamano_id, ' : ''}precio_unitario, producto_id, productos(id, nombre, tipo), variaciones(nombre))`)
     .gte('created_at', start)
     .lt('created_at', end)
     .order('created_at', { ascending: false });
   let { data, error } = await orderQuery(true);
   if (error) ({ data, error } = await orderQuery(false));
+  // Si mientras tanto se pidió otra fecha, esta respuesta ya no sirve.
+  if (requestId !== loadOrdersRequestId) return;
   if (error) { showToast('No se pudieron cargar los pedidos'); console.error(error); return; }
   orders = (data || []).map(mapOrder);
   renderHomeOrders();
@@ -102,7 +122,7 @@ function renderOrderProductOptions() {
   renderOrderCatalog();
   const activeProducts = products.filter((product) => product.activo);
   const orderedProducts = sortProductsBySavedOrder(activeProducts);
-  select.innerHTML = '<option value="">Selecciona un producto</option><optgroup label="Platos">' + orderedProducts.filter((product) => product.tipo === 'PLATO' || product.tipo === 'EXTRA').map((product) => `<option value="${product.id}">${product.nombre}</option>`).join('') + '</optgroup><optgroup label="Bebidas / refrescos">' + orderedProducts.filter((product) => product.tipo === 'BEBIDA').map((product) => `<option value="${product.id}">${product.nombre}</option>`).join('') + '</optgroup>';
+  select.innerHTML = '<option value="">Selecciona un producto</option><optgroup label="Platos">' + orderedProducts.filter((product) => product.tipo === 'PLATO' || product.tipo === 'EXTRA').map((product) => `<option value="${menuEscape(product.id)}">${menuEscape(product.nombre)}</option>`).join('') + '</optgroup><optgroup label="Bebidas / refrescos">' + orderedProducts.filter((product) => product.tipo === 'BEBIDA').map((product) => `<option value="${menuEscape(product.id)}">${menuEscape(product.nombre)}</option>`).join('') + '</optgroup>';
 }
 
 function quantityOnlyProduct(product) {
@@ -160,7 +180,7 @@ function addSelectedOrderItem() {
   item.dataset.variationId = quantityOnlyProduct(product) ? '' : preparation?.id || '';
   item.dataset.quantity = quantity;
   item.dataset.price = size?.precio || product.precio || 0;
-  item.innerHTML = `<span>${quantity} × ${product.nombre}${size && !quantityOnlyProduct(product) ? ` · ${size.nombre}` : ''}${preparation && !quantityOnlyProduct(product) ? ` · ${preparation.nombre}` : ''}</span><button type="button" class="remove-order-item" aria-label="Quitar producto"><i data-lucide="x"></i></button>`;
+  item.innerHTML = `<span>${quantity} × ${menuEscape(product.nombre)}${size && !quantityOnlyProduct(product) ? ` · ${menuEscape(size.nombre)}` : ''}${preparation && !quantityOnlyProduct(product) ? ` · ${menuEscape(preparation.nombre)}` : ''}</span><button type="button" class="remove-order-item" aria-label="Quitar producto"><i data-lucide="x"></i></button>`;
   document.querySelector('.selected-order-items').appendChild(item);
   enhanceOrderItem(item);
   item.classList.add('just-added');
@@ -237,7 +257,7 @@ function orderItemsMarkup(order) {
   if (!order.details?.length) return `<span class="order-item-box"><span class="qty">•</span><span class="order-item-text"><strong>${menuEscape(order.items)}</strong></span></span>`;
   const itemMarkup = (detail) => {
     const productName = detail.productos?.nombre || 'Producto';
-    const product = products.find((item) => item.nombre === productName);
+    const product = productForDetail(detail);
     const size = findOrderSize(product, detail);
     const sizeName = size?.nombre && !isDefaultSizeName(size.nombre) ? size.nombre : '';
     const variation = detail.variaciones?.nombre && detail.variaciones.nombre !== 'Normal' ? detail.variaciones.nombre : '';
@@ -246,10 +266,6 @@ function orderItemsMarkup(order) {
     const prepSlug = variation.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-');
     const prepBadge = variation ? `<small class="opt opt-prep opt-${prepSlug}" title="Sabor: ${menuEscape(variation)}">${menuEscape(variation)}</small>` : '';
     return `<span class="order-item-box${kind}"><span class="qty">${menuEscape(detail.cantidad)}×</span><span class="order-item-text"><strong>${menuEscape(productName)}</strong>${sizeBadge}${prepBadge}</span></span>`;
-  };
-  const isDrinkDetail = (detail) => {
-    const productName = detail.productos?.nombre || '';
-    return products.find((item) => item.nombre === productName)?.tipo === 'BEBIDA';
   };
   const dishes = order.details.filter((detail) => !isDrinkDetail(detail));
   const drinks = order.details.filter(isDrinkDetail);
@@ -272,8 +288,8 @@ function orderMarkup(order, compact = false) {
   if (compact) {
     return `<article class="order-row ${serviceClass}" data-order-id="${order.id}" data-service="${isDineIn ? 'mesa' : 'llevar'}">
       <span class="order-number">#${order.id.slice(-3)}</span>
-      <div class="order-customer"><strong>${order.customer}</strong><div class="order-items">${orderItemsMarkup(order)}</div></div>
-      <span class="order-type service-badge ${serviceClass}"><i data-lucide="${serviceIcon}"></i><span>${serviceText}</span></span>
+      <div class="order-customer"><strong>${menuEscape(order.customer)}</strong><div class="order-items">${orderItemsMarkup(order)}</div></div>
+      <span class="order-type service-badge ${serviceClass}"><i data-lucide="${serviceIcon}"></i><span>${menuEscape(serviceText)}</span></span>
       <strong class="order-total">${order.total}</strong>
       <button type="button" class="order-status status-${order.status}" data-advance="${order.id}" aria-label="${menuEscape(order.label)}. Avanzar pedido #${menuEscape(order.id)}">${order.label}</button>
       <button type="button" class="payment-status ${order.payment === 'PAGADO' ? 'paid' : 'unpaid'}" data-payment="${order.id}" aria-pressed="${order.payment === 'PAGADO'}">${order.payment === 'PAGADO' ? 'Pagado' : 'Sin pagar'}</button>
@@ -287,8 +303,8 @@ function orderMarkup(order, compact = false) {
     return `<article class="board-card listo-mini status-${order.status} ${serviceClass}" data-order-id="${order.id}" data-service="${isDineIn ? 'mesa' : 'llevar'}">
     <button type="button" class="mini-main" data-read-order="${order.id}" aria-label="Ver pedido ${order.id} completo">
       <span class="mini-number">#${order.id}</span>
-      <span class="service-pill-mini ${serviceClass}"><i data-lucide="${serviceIcon}"></i><span>${serviceText}</span></span>
-      <strong class="mini-customer">${order.customer}</strong>
+      <span class="service-pill-mini ${serviceClass}"><i data-lucide="${serviceIcon}"></i><span>${menuEscape(serviceText)}</span></span>
+      <strong class="mini-customer">${menuEscape(order.customer)}</strong>
       <span class="mini-total">${order.total}</span>
     </button>
     <button type="button" class="payment-status mini ${order.payment === 'PAGADO' ? 'paid' : 'unpaid'}" data-payment="${order.id}" aria-pressed="${order.payment === 'PAGADO'}">${order.payment === 'PAGADO' ? 'Pagado' : 'Sin pagar'}</button>
@@ -301,14 +317,14 @@ function orderMarkup(order, compact = false) {
     <div class="board-card-top">
       <div class="ticket-service-group">
         <span class="board-card-ticket">#${order.id}</span>
-        <span class="service-pill ${serviceClass}"><i data-lucide="${serviceIcon}"></i><span>${serviceText}</span></span>
+        <span class="service-pill ${serviceClass}"><i data-lucide="${serviceIcon}"></i><span>${menuEscape(serviceText)}</span></span>
       </div>
       <div class="card-actions">
         <button type="button" class="btn-action" data-edit-order="${order.databaseId}" title="Editar pedido" aria-label="Editar pedido #${menuEscape(order.id)}"><i data-lucide="pencil"></i></button>
         <button type="button" class="btn-action danger" data-delete-order-id="${order.databaseId}" title="Eliminar pedido" aria-label="Eliminar pedido #${menuEscape(order.id)}"><i data-lucide="trash-2"></i></button>
       </div>
     </div>
-    <h4>${order.customer}</h4><div class="order-items">${orderItemsMarkup(order)}</div><button type="button" class="order-open-button" data-read-order="${order.id}" aria-label="Ver pedido ${order.id} completo">Ver pedido completo</button>
+    <h4>${menuEscape(order.customer)}</h4><div class="order-items">${orderItemsMarkup(order)}</div><button type="button" class="order-open-button" data-read-order="${order.id}" aria-label="Ver pedido ${order.id} completo">Ver pedido completo</button>
     <div class="board-card-bottom">
       <strong>${order.total}</strong>
       <button type="button" class="payment-status ${order.payment === 'PAGADO' ? 'paid' : 'unpaid'}" data-payment="${order.id}" aria-pressed="${order.payment === 'PAGADO'}">${order.payment === 'PAGADO' ? 'Pagado' : 'Sin pagar'}</button>
@@ -391,6 +407,8 @@ function openModal() {
   setupClientSearch();
   addOrderBuilder(form);
   form.reset();
+  showOrderError('');
+  delete form.dataset.originalPayment;
   const takeout = document.querySelector('#order-modal input[name="tipo_pedido"][value="Para llevar"]');
   if (takeout) takeout.checked = true;
   const paidToggle = document.querySelector('#order-modal .payment-check input[name="pagado"]');
@@ -416,6 +434,7 @@ function openModal() {
   updateOrderDetailsSummary();
   form.querySelector('.order-details').open = !form.elements.id.value;
   form.querySelector('.order-notes').open = false;
+  if (typeof restoreOrderDraft === 'function') restoreOrderDraft('');
   showDialog('order-modal');
 }
 
@@ -425,6 +444,7 @@ async function openEditOrderModal(databaseId) {
   const form = document.querySelector('#order-form');
   setupClientSearch();
   addOrderBuilder(form);
+  showOrderError('');
 
   const localOrder = orders.find((o) => String(o.databaseId) === String(databaseId));
   let orderRaw = null;
@@ -461,6 +481,7 @@ async function openEditOrderModal(databaseId) {
 
   form.reset();
   form.elements.id.value = databaseId;
+  form.dataset.originalPayment = orderRaw?.estado_pago || localOrder?.payment || '';
 
   const titleEl = document.querySelector('#order-modal-title');
   const submitBtn = document.querySelector('#save-order-submit');
@@ -523,9 +544,9 @@ async function openEditOrderModal(databaseId) {
         item.dataset.price = detail.precio_unitario;
         const preparationChoices = preparationOptions(product);
         const preparationMarkup = preparationChoices.length
-          ? `<select class="selected-order-preparation" aria-label="Preparación">${preparationChoices.map((preparation) => `<option value="${preparation.id}" ${String(preparation.id) === String(detail.variacion_id) || preparation.nombre === prepName ? 'selected' : ''}>${preparation.nombre}</option>`).join('')}</select>`
+          ? `<select class="selected-order-preparation" aria-label="Preparación">${preparationChoices.map((preparation) => `<option value="${menuEscape(preparation.id)}" ${String(preparation.id) === String(detail.variacion_id) || preparation.nombre === prepName ? 'selected' : ''}>${menuEscape(preparation.nombre)}</option>`).join('')}</select>`
           : '';
-        item.innerHTML = `<span class="selected-order-label">${detail.cantidad} × ${product.nombre}${sizeName ? ` · ${sizeName}` : ''}${prepName && prepName !== 'Normal' ? ` · ${prepName}` : ''}</span><input class="selected-order-quantity" type="number" min="1" value="${detail.cantidad}" aria-label="Cantidad" />${preparationMarkup}<button type="button" class="remove-order-item" aria-label="Quitar producto"><i data-lucide="x"></i></button>`;
+        item.innerHTML = `<span class="selected-order-label">${menuEscape(detail.cantidad)} × ${menuEscape(product.nombre)}${sizeName ? ` · ${menuEscape(sizeName)}` : ''}${prepName && prepName !== 'Normal' ? ` · ${menuEscape(prepName)}` : ''}</span><input class="selected-order-quantity" type="number" min="1" value="${menuEscape(detail.cantidad)}" aria-label="Cantidad" />${preparationMarkup}<button type="button" class="remove-order-item" aria-label="Quitar producto"><i data-lucide="x"></i></button>`;
         itemsContainer.appendChild(item);
         enhanceOrderItem(item);
       });
@@ -537,6 +558,7 @@ async function openEditOrderModal(databaseId) {
   updateOrderDetailsSummary();
   form.querySelector('.order-details').open = !form.elements.id.value;
   form.querySelector('.order-notes').open = false;
+  if (typeof restoreOrderDraft === 'function') restoreOrderDraft(String(databaseId));
   showDialog('order-modal');
 }
 
@@ -552,12 +574,21 @@ async function deleteOrder(databaseId) {
   if (!supabaseClient) return;
 
   try {
+    // Copia del detalle para restaurarlo si el pedido no se puede borrar.
+    const backup = await supabaseClient.from('detalle_pedido').select('*').eq('pedido_id', targetId);
+    if (backup.error) { console.error(backup.error); showToast('No se pudieron leer los productos del pedido. No se eliminó nada.'); return; }
+
     const { error: detailErr } = await supabaseClient.from('detalle_pedido').delete().eq('pedido_id', targetId);
-    if (detailErr) console.warn('Error al eliminar detalles:', detailErr);
+    if (detailErr) { console.error('Error al eliminar detalles:', detailErr); showToast('No se pudo eliminar el pedido. No se borró nada.'); return; }
 
     const { error: orderErr } = await supabaseClient.from('pedidos').delete().eq('id', targetId);
     if (orderErr) {
       console.error('Error al eliminar pedido:', orderErr);
+      if (backup.data?.length) {
+        let restore = await supabaseClient.from('detalle_pedido').insert(backup.data);
+        if (restore.error) restore = await supabaseClient.from('detalle_pedido').insert(backup.data.map(({ id, ...detail }) => detail));
+        if (restore.error) console.error('No se pudieron restaurar los productos del pedido:', restore.error, backup.data);
+      }
       if (orderErr.code === '42501' || orderErr.message?.toLowerCase().includes('policy')) {
         alert('Supabase bloqueó la eliminación por políticas RLS.\n\nPor favor ejecuta en Supabase SQL Editor:\n\nCREATE POLICY "Permitir delete en pedidos" ON public.pedidos FOR DELETE USING (true);\nCREATE POLICY "Permitir delete en detalle_pedido" ON public.detalle_pedido FOR DELETE USING (true);');
       } else {
@@ -566,6 +597,7 @@ async function deleteOrder(databaseId) {
       return;
     }
 
+    if (typeof clearOrderDraft === 'function') clearOrderDraft(String(targetId));
     closeModal();
     await loadOrders();
     showToast(`Pedido ${ticketLabel} eliminado permanentemente`);
@@ -603,20 +635,29 @@ document.querySelector('#order-form').addEventListener('submit', async (event) =
     const notes = notesTextarea ? notesTextarea.value.trim() : null;
 
     if (orderId) {
-      const { error } = await supabaseClient.from('pedidos').update({
+      // Guarda los IDs del detalle actual: solo se borran cuando el nuevo detalle ya está guardado.
+      const previousDetails = await supabaseClient.from('detalle_pedido').select('id').eq('pedido_id', orderId);
+      if (previousDetails.error) { showOrderError(`No se pudieron leer los productos actuales del pedido: ${previousDetails.error.message}`); console.error(previousDetails.error); return; }
+      const previousDetailIds = (previousDetails.data || []).map((detail) => detail.id);
+
+      const orderUpdate = {
         cliente_id: clientId,
         tipo_pedido: type,
         estado_pago: paid ? 'PAGADO' : 'PENDIENTE',
-        pagado_at: paid ? new Date().toISOString() : null,
         notas: notes,
         subtotal,
         total: subtotal,
         updated_at: new Date().toISOString()
-      }).eq('id', orderId);
+      };
+      // Solo cambia la hora de pago si el estado de pago cambió.
+      const wasPaid = form.dataset.originalPayment === 'PAGADO';
+      if (paid && !wasPaid) orderUpdate.pagado_at = new Date().toISOString();
+      if (!paid) orderUpdate.pagado_at = null;
+      const { error } = await supabaseClient.from('pedidos').update(orderUpdate).eq('id', orderId);
 
       if (error) { showOrderError(`No se pudo actualizar el pedido: ${error.message}`); console.error(error); return; }
+      form.dataset.originalPayment = orderUpdate.estado_pago;
 
-      await supabaseClient.from('detalle_pedido').delete().eq('pedido_id', orderId);
       const details = selectedItems.map((item) => ({
         pedido_id: orderId,
         producto_id: item.dataset.productId,
@@ -630,7 +671,11 @@ document.querySelector('#order-form').addEventListener('submit', async (event) =
       if (detailResponse.error?.message?.includes('tamano_id')) {
         detailResponse = await supabaseClient.from('detalle_pedido').insert(details.map(({ tamano_id, ...detail }) => detail));
       }
-      if (detailResponse.error) { showOrderError(`El pedido se actualizó, pero no se guardaron los productos: ${detailResponse.error.message}`); console.error(detailResponse.error); return; }
+      if (detailResponse.error) { showOrderError(`El pedido se actualizó, pero no se guardaron los productos nuevos (se conservaron los anteriores): ${detailResponse.error.message}`); console.error(detailResponse.error); return; }
+      if (previousDetailIds.length) {
+        const oldDelete = await supabaseClient.from('detalle_pedido').delete().in('id', previousDetailIds);
+        if (oldDelete.error) { showOrderError(`Se guardaron los productos nuevos, pero no se pudieron quitar los anteriores: ${oldDelete.error.message}`); console.error(oldDelete.error); loadOrders(); return; }
+      }
 
     } else {
       const { data: order, error } = await supabaseClient.from('pedidos').insert({
@@ -647,6 +692,11 @@ document.querySelector('#order-form').addEventListener('submit', async (event) =
       if (error) { showOrderError(`No se pudo crear el pedido: ${error.message}`); console.error(error); return; }
 
       if (order?.id) form.elements.id.value = order.id;
+      // El pedido ya existe: su borrador de "pedido nuevo" ya no debe recuperarse como otro pedido.
+      if (order?.id && typeof clearOrderDraft === 'function') {
+        clearOrderDraft('');
+        if (typeof restoreOrderDraft === 'function') orderDraftBaseline = 'creado';
+      }
       if (order && selectedItems.length) {
         const details = selectedItems.map((item) => ({
           pedido_id: order.id,
@@ -669,6 +719,10 @@ document.querySelector('#order-form').addEventListener('submit', async (event) =
     } finally {
       if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtn; refreshIcons(); }
     }
+  }
+  if (typeof clearOrderDraft === 'function') {
+    clearOrderDraft(orderId);
+    if (form.elements.id.value && form.elements.id.value !== orderId) clearOrderDraft(form.elements.id.value);
   }
   closeModal();
   if (supabaseClient) showSuccessConfirmation(orderId ? '¡Pedido actualizado!' : '¡Pedido registrado!', '', { brief: true, messageOnly: true });

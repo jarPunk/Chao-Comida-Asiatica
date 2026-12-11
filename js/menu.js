@@ -48,17 +48,27 @@ function sortProductsBySavedOrder(list) {
   Object.entries(menuOrder).forEach(([type, ids]) => {
     if (Array.isArray(ids)) ids.forEach((id, index) => positions.set(`${type}:${id}`, index));
   });
-  return [...list].sort((a, b) => {
-    const typeA = productOrderKey(a);
-    const typeB = productOrderKey(b);
-    if (typeA !== typeB) return 0;
-    const positionA = positions.get(`${typeA}:${a.id}`);
-    const positionB = positions.get(`${typeB}:${b.id}`);
-    if (positionA === undefined && positionB === undefined) return 0;
-    if (positionA === undefined) return 1;
-    if (positionB === undefined) return -1;
-    return positionA - positionB;
+  // Ordena cada tipo por separado y conserva las posiciones que cada tipo ocupa en la lista.
+  const groups = new Map();
+  list.forEach((product, index) => {
+    const type = productOrderKey(product);
+    if (!groups.has(type)) groups.set(type, []);
+    groups.get(type).push({ product, index });
   });
+  const result = [...list];
+  groups.forEach((entries, type) => {
+    if (!type) return;
+    const sorted = [...entries].sort((a, b) => {
+      const positionA = positions.get(`${type}:${a.product.id}`);
+      const positionB = positions.get(`${type}:${b.product.id}`);
+      if (positionA === undefined && positionB === undefined) return a.index - b.index;
+      if (positionA === undefined) return 1;
+      if (positionB === undefined) return -1;
+      return positionA - positionB;
+    });
+    entries.forEach((entry, i) => { result[entry.index] = sorted[i].product; });
+  });
+  return result;
 }
 
 function updateMenuOrderFromGrid() {
@@ -219,7 +229,7 @@ function productMarkup(product) {
     const slug = p.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '-');
     return `<span class="prep-badge prep-${menuEscape(slug)}">${menuEscape(p)}</span>`;
   }).join('') || '<span class="prep-badge">Sin preparación definida</span>';
-  return `<article class="menu-item-card ${product.activo ? '' : 'unavailable'}" data-product-id="${product.menuOnly ? '' : product.id}" data-kind="${kind}" draggable="false">${illustration}<div class="menu-card-content"><div class="menu-card-meta"><span class="menu-category ${kind}">${isDrink ? 'Bebida' : isExtra ? 'Extra' : 'Plato'}</span><span class="menu-availability ${product.activo ? 'is-on' : 'is-off'}">${product.activo ? 'Disponible' : 'No disponible'}</span></div><h3>${product.nombre}</h3><div class="variation-row${sizes.length ? ' has-sizes' : ''}">${sizeMarkup}</div>${showDescription ? `<p>${product.descripcion}</p>` : ''}${serving ? `<p class="serving-note">${serving}</p>` : ''}${!isDrink && !isExtra && preparations.length ? (preparations.length > 1 ? `<details class="menu-preparations"><summary>${preparations.length} preparaciones disponibles</summary><div class="preparation-list">${prepMarkup}</div></details>` : `<div class="preparation-list">${prepMarkup}</div>`) : ''}<div class="menu-actions" ${product.menuOnly ? 'hidden' : ''}><button class="edit-button" data-edit-product="${product.id}" title="Editar ${product.nombre}" aria-label="Editar ${product.nombre}"><i data-lucide="pencil"></i><span>Editar</span></button><button class="delete-item-button" data-delete-product="${product.id}" title="Eliminar ${product.nombre}" aria-label="Eliminar ${product.nombre}"><i data-lucide="trash-2"></i></button></div></div></article>`;
+  return `<article class="menu-item-card ${product.activo ? '' : 'unavailable'}" ${product.menuOnly ? '' : `data-product-id="${product.id}"`} data-kind="${kind}" draggable="false">${illustration}<div class="menu-card-content"><div class="menu-card-meta"><span class="menu-category ${kind}">${isDrink ? 'Bebida' : isExtra ? 'Extra' : 'Plato'}</span><span class="menu-availability ${product.activo ? 'is-on' : 'is-off'}">${product.activo ? 'Disponible' : 'No disponible'}</span></div><h3>${product.nombre}</h3><div class="variation-row${sizes.length ? ' has-sizes' : ''}">${sizeMarkup}</div>${showDescription ? `<p>${product.descripcion}</p>` : ''}${serving ? `<p class="serving-note">${serving}</p>` : ''}${!isDrink && !isExtra && preparations.length ? (preparations.length > 1 ? `<details class="menu-preparations"><summary>${preparations.length} preparaciones disponibles</summary><div class="preparation-list">${prepMarkup}</div></details>` : `<div class="preparation-list">${prepMarkup}</div>`) : ''}<div class="menu-actions" ${product.menuOnly ? 'hidden' : ''}><button type="button" class="availability-toggle ${product.activo ? 'is-on' : 'is-off'}" data-toggle-available="${product.id}" role="switch" aria-checked="${Boolean(product.activo)}" aria-label="Disponible para vender: ${product.nombre}" title="${product.activo ? 'Marcar como no disponible' : 'Marcar como disponible'}"><span class="availability-switch" aria-hidden="true"></span><span class="availability-text">${product.activo ? 'Disponible' : 'No disponible'}</span></button><button class="edit-button" data-edit-product="${product.id}" title="Editar ${product.nombre}" aria-label="Editar ${product.nombre}"><i data-lucide="pencil"></i><span>Editar</span></button><button class="delete-item-button" data-delete-product="${product.id}" title="Eliminar ${product.nombre}" aria-label="Eliminar ${product.nombre}"><i data-lucide="trash-2"></i></button></div></div></article>`;
 }
 
 function renderProducts() {
@@ -294,7 +304,41 @@ document.querySelector('#menu-search')?.addEventListener('input', (event) => {
   menuSearch = event.target.value.trim();
   renderProducts();
 });
+const availabilityBusy = new Set();
+
+async function toggleProductAvailability(id) {
+  const product = products.find((item) => String(item.id) === String(id));
+  if (!product || availabilityBusy.has(String(id))) return;
+  const nextActive = !product.activo;
+  availabilityBusy.add(String(id));
+  // Cambia al instante en pantalla; si Supabase falla, se vuelve atrás.
+  product.activo = nextActive;
+  renderProducts();
+  renderOrderProductOptions();
+  try {
+    if (supabaseClient) {
+      const { error } = await supabaseClient.from('productos').update({ activo: nextActive, updated_at: new Date().toISOString() }).eq('id', product.id);
+      if (error) throw error;
+    }
+    showToast(`${product.nombre}: ${nextActive ? 'disponible' : 'no disponible'}`);
+  } catch (error) {
+    console.error(error);
+    product.activo = !nextActive;
+    renderProducts();
+    renderOrderProductOptions();
+    showToast('No se pudo cambiar la disponibilidad');
+  } finally {
+    availabilityBusy.delete(String(id));
+    document.querySelector(`[data-toggle-available="${CSS.escape(String(id))}"]`)?.focus({ preventScroll: true });
+  }
+}
+
 document.querySelector('#view-menu')?.addEventListener('click', (event) => {
+  const availabilityButton = event.target.closest('[data-toggle-available]');
+  if (availabilityButton) {
+    toggleProductAvailability(availabilityButton.dataset.toggleAvailable);
+    return;
+  }
   const moveButton = event.target.closest('[data-order-move]');
   if (moveButton && menuOrderEditing) {
     event.preventDefault();
@@ -524,10 +568,20 @@ async function deleteProduct(id) {
   const product = products.find((p) => String(p.id) === String(id));
   const name = product ? product.nombre : 'este producto';
   if (!supabaseClient || !window.confirm(`¿Estás seguro de que deseas eliminar permanentemente "${name}" del menú?\n\nEsta acción eliminará sus precios y variaciones.`)) return;
-  await supabaseClient.from('producto_tamanos').delete().eq('producto_id', id);
-  await supabaseClient.from('producto_variaciones').delete().eq('producto_id', id);
+  const reportError = (message) => {
+    if (document.querySelector('#product-modal')?.classList.contains('open')) showProductError(message);
+    else showToast(message);
+  };
+  // Si el producto ya se vendió, no se puede borrar sin romper el historial: se avisa antes de tocar nada.
+  const usage = await supabaseClient.from('detalle_pedido').select('id', { count: 'exact', head: true }).eq('producto_id', id);
+  if (usage.error) { reportError('No se pudo comprobar si el producto tiene pedidos.'); console.error(usage.error); return; }
+  if (usage.count) { reportError('Este producto tiene pedidos registrados. Márcalo como "No disponible" en lugar de eliminarlo.'); return; }
+  const sizeDelete = await supabaseClient.from('producto_tamanos').delete().eq('producto_id', id);
+  if (sizeDelete.error) { reportError('No se pudieron eliminar los tamaños del producto. Revisa los permisos RLS.'); console.error(sizeDelete.error); return; }
+  const variationDelete = await supabaseClient.from('producto_variaciones').delete().eq('producto_id', id);
+  if (variationDelete.error) { reportError('No se pudieron eliminar las preparaciones del producto. Revisa los permisos RLS.'); console.error(variationDelete.error); return; }
   const { error } = await supabaseClient.from('productos').delete().eq('id', id);
-  if (error) { showProductError('No se pudo eliminar el producto. Revisa los permisos RLS.'); console.error(error); return; }
+  if (error) { reportError('No se pudo eliminar el producto. Revisa los permisos RLS.'); console.error(error); return; }
   closeProductModal();
   await loadProducts();
   showToast('Producto eliminado del menú');
@@ -557,6 +611,20 @@ document.querySelector('#product-form').addEventListener('submit', async (event)
     form.elements.nombre.focus();
     return;
   }
+  const usesSizes = form.elements.tipo.value !== 'BEBIDA' && !isGyozaProduct(form.elements.nombre.value);
+  if (usesSizes) {
+    const incompleteRow = [...form.querySelectorAll('#product-form .size-row')].find((row) => {
+      const name = row.querySelector('.size-name').value.trim();
+      const price = row.querySelector('.size-price').value.trim();
+      return (name && (price === '' || !(Number(price) >= 0))) || (!name && price !== '' && Number(price) > 0);
+    });
+    if (incompleteRow) {
+      const missingName = !incompleteRow.querySelector('.size-name').value.trim();
+      showProductError(missingName ? 'Escribe el nombre del tamaño o quítalo.' : 'Escribe el precio de cada tamaño.');
+      incompleteRow.querySelector(missingName ? '.size-name' : '.size-price').focus();
+      return;
+    }
+  }
   const id = form.elements.id.value;
   const originalButton = submitButton?.innerHTML || '';
   if (submitButton) {
@@ -572,7 +640,7 @@ document.querySelector('#product-form').addEventListener('submit', async (event)
       const isDrink = form.elements.tipo.value === 'BEBIDA';
       const isGyoza = isGyozaProduct(form.elements.nombre.value);
       const singlePrice = isDrink || isGyoza;
-      const sizes = singlePrice ? [] : readSizeRows().map((size) => ({ producto_id: productId, nombre: size.nombre, precio: size.precio, activo: true, updated_at: new Date().toISOString() }));
+      const sizes = singlePrice ? [] : readSizeRows().map((size) => ({ id: size.id || undefined, producto_id: productId, nombre: size.nombre, precio: size.precio, activo: true, updated_at: new Date().toISOString() }));
       if (singlePrice) {
         const sizeDelete = await supabaseClient.from('producto_tamanos').delete().eq('producto_id', productId);
         if (sizeDelete.error) { showProductError('Se guardó, pero no se pudieron limpiar sus tamaños. Revisa los permisos RLS.'); console.error(sizeDelete.error); return; }
@@ -585,7 +653,11 @@ document.querySelector('#product-form').addEventListener('submit', async (event)
         if (sizeDelete.error) { showProductError('El producto se guardó, pero no se pudieron eliminar los tamaños retirados. Revisa los permisos RLS.'); console.error(sizeDelete.error); return; }
       }
       if (sizes.length) {
-        const sizeResponse = await supabaseClient.from('producto_tamanos').upsert(sizes.map(({ id, ...size }) => id ? { id, ...size } : size));
+        const existingSizes = sizes.filter((size) => size.id).map(({ id, ...size }) => ({ id, ...size }));
+        const newSizes = sizes.filter((size) => !size.id).map(({ id, ...size }) => size);
+        let sizeResponse = { error: null };
+        if (existingSizes.length) sizeResponse = await supabaseClient.from('producto_tamanos').upsert(existingSizes);
+        if (!sizeResponse.error && newSizes.length) sizeResponse = await supabaseClient.from('producto_tamanos').insert(newSizes);
         if (sizeResponse.error) { showProductError('El producto se guardó, pero Supabase bloqueó sus tamaños. Revisa las políticas RLS de producto_tamanos.'); console.error(sizeResponse.error); return; }
       }
       const variationDelete = await supabaseClient.from('producto_variaciones').delete().eq('producto_id', productId);

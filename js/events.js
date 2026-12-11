@@ -48,7 +48,15 @@ document.addEventListener('click', (event) => {
   if (advance) advanceOrder(advance.dataset.advance);
   if (event.target.closest('#new-order-button, #new-order-button-2')) openModal();
   if (event.target.closest('#new-client-button')) openClientModal();
-  if (event.target.closest('#new-product-button, #view-menu .primary-button:not(#save-menu-order)')) openProductModal();
+  if (event.target.closest('#new-product-button')) openProductModal();
+  if (event.target.closest('[data-clear-client-date]')) {
+    clientDateFilter = '';
+    const dateInput = document.querySelector('#client-date-filter');
+    if (dateInput) dateInput.value = '';
+    const searchInput = document.querySelector('#view-clientes .table-toolbar .search-field input');
+    if (searchInput) searchInput.value = '';
+    renderClients();
+  }
   const menuButton = event.target.closest('#view-menu .menu-tabs button');
   if (menuButton) {
     menuFilter = menuButton.dataset.folder || 'todos';
@@ -68,6 +76,7 @@ document.addEventListener('click', (event) => {
       const nextSibling = item.nextElementSibling;
       item.classList.add('is-removing');
       window.setTimeout(() => {
+        if (!item.classList.contains('is-removing')) return; // Se deshizo antes de terminar la animación.
         item.remove();
         updateOrderTotal();
         renderOrderCatalog();
@@ -143,15 +152,6 @@ document.addEventListener('change', (event) => {
   }
   if (event.target.matches('#client-date-filter')) {
     clientDateFilter = event.target.value;
-    renderClients();
-    return;
-  }
-  if (event.target.closest('[data-clear-client-date]')) {
-    clientDateFilter = '';
-    const dateInput = document.querySelector('#client-date-filter');
-    if (dateInput) dateInput.value = '';
-    const searchInput = document.querySelector('#view-clientes .table-toolbar .search-field input');
-    if (searchInput) searchInput.value = '';
     renderClients();
     return;
   }

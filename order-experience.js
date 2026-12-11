@@ -48,15 +48,12 @@ function showOrderReading(id) {
   const lines = order.details?.length ? (() => {
     const itemMarkup = (detail) => {
       const productName = detail.productos?.nombre || 'Producto';
-      const product = products.find(item => item.nombre === productName);
+      const product = productForDetail(detail);
       const size = findOrderSize(product, detail);
       const kind = product?.tipo === 'BEBIDA' ? 'drink' : 'dish';
       return `<li class="reading-item is-${kind}"><strong>${menuEscape(detail.cantidad)} × ${menuEscape(productName)}${size?.nombre ? ` · ${menuEscape(size.nombre)}` : ''}</strong>${detail.variaciones?.nombre ? `<span>${menuEscape(detail.variaciones.nombre)}</span>` : ''}${detail.precio_unitario != null ? `<span class="reading-item-price">Bs ${(Number(detail.cantidad) * Number(detail.precio_unitario)).toFixed(2)}</span>` : ''}</li>`;
     };
-    const isDrink = (detail) => {
-      const productName = detail.productos?.nombre || '';
-      return products.find(item => item.nombre === productName)?.tipo === 'BEBIDA';
-    };
+    const isDrink = isDrinkDetail;
     const dishes = order.details.filter(detail => !isDrink(detail)).map(itemMarkup).join('');
     const drinks = order.details.filter(isDrink).map(itemMarkup).join('');
     return drinks

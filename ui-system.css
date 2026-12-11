@@ -1212,3 +1212,105 @@
 .menu-visual.dish-rice .shrimp-one { left: 12%; top: 22%; }
 .menu-visual.dish-rice .shrimp-two { left: 60%; top: 20%; }
 .menu-visual.dish-rice .shrimp-three { left: 36%; top: 48%; }
+
+/* Celular y iPad: comportarse como app.
+   - touch-action: manipulation quita el zoom por doble toque (y el retraso del toque),
+     pero deja el zoom con dos dedos para quien lo necesite.
+   - iOS hace zoom al enfocar un campo con letra menor a 16px; en pantallas táctiles se fija en 16px.
+   - Sin agrandado de texto al girar el iPad y sin destello gris al tocar. */
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Interruptor rápido de disponibilidad en cada tarjeta del menú. */
+:root[data-theme] #view-menu .menu-actions .availability-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 36px;
+  height: auto;
+  margin-right: auto;
+  padding: 6px 12px 6px 8px;
+  border: 1px solid var(--success-line, var(--line));
+  border-radius: 999px;
+  background: var(--success-surface);
+  color: var(--success-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: none;
+  box-shadow: none;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+:root[data-theme] #view-menu .menu-actions .availability-toggle.is-off {
+  border-color: var(--danger-line);
+  background: var(--danger-surface);
+  color: var(--danger-ink);
+}
+:root[data-theme] #view-menu .availability-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: currentColor;
+}
+:root[data-theme] #view-menu .availability-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 14px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  transition: left .18s ease;
+}
+:root[data-theme] #view-menu .availability-toggle.is-off .availability-switch::after {
+  left: 2px;
+}
+:root[data-theme] #view-menu .menu-actions .availability-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme] #view-menu .availability-toggle,
+  :root[data-theme] #view-menu .availability-switch::after { transition: none; }
+}
+
+/* Aviso de pedido recuperado (borrador sin guardar). */
+#order-modal .order-draft-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--info-line);
+  border-radius: 12px;
+  background: var(--info-surface);
+  color: var(--info-ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+#order-modal .order-draft-banner span { flex: 1 1 220px; }
+#order-modal .order-draft-banner strong { color: inherit; }
+#order-modal .order-draft-banner .secondary-button {
+  min-height: 40px;
+  white-space: nowrap;
+}

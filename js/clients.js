@@ -87,9 +87,9 @@ function setupClientSearch() {
   const clear = picker.querySelector('[data-client-clear]');
   search.addEventListener('focus', () => picker.querySelector('.client-results').classList.add('open'));
   search.addEventListener('input', (event) => {
-    const term = event.target.value.trim().toLowerCase();
+    const term = normalizeClientSearch(event.target.value);
     picker.querySelector('.client-results').classList.add('open');
-    picker.querySelectorAll('.client-results button').forEach((button) => { button.hidden = Boolean(term) && !button.textContent.toLowerCase().includes(term); });
+    picker.querySelectorAll('.client-results button').forEach((button) => { button.hidden = Boolean(term) && !normalizeClientSearch(button.textContent).includes(term); });
     syncClientClear(picker);
   });
   clear.addEventListener('click', () => {

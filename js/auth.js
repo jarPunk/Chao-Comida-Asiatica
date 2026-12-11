@@ -14,15 +14,28 @@ async function initAuth() {
     initialLoadDone = true;
     await loadAuthenticatedData();
   }
-  supabaseClient.auth.onAuthStateChange(async (event, session) => {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
     isAuthenticated = Boolean(session);
     setAuthUI(isAuthenticated);
     if (event === 'SIGNED_IN' && isAuthenticated && !initialLoadDone) {
       initialLoadDone = true;
-      await loadAuthenticatedData();
+      // Supabase puede bloquearse si se espera otra llamada suya dentro de este callback.
+      window.setTimeout(() => loadAuthenticatedData(), 0);
     } else if (event === 'SIGNED_OUT') {
       stopOrdersRealtime();
       initialLoadDone = false;
+      // No dejar datos del restaurante cargados detrás de la pantalla de acceso.
+      if (typeof activeDialog !== 'undefined' && activeDialog) hideDialog(activeDialog.id);
+      orders = [];
+      clients = [];
+      families = [];
+      products = [];
+      variations = [];
+      renderHomeOrders();
+      renderBoard();
+      renderClients();
+      renderProducts();
+      updateMetric();
     }
   });
 }
@@ -41,6 +54,9 @@ document.querySelector('#login-form').addEventListener('submit', async (event) =
   const errorElement = document.querySelector('#login-error');
   errorElement.textContent = '';
   if (!supabaseClient) { errorElement.textContent = 'El acceso no está disponible. Contacta al administrador.'; return; }
+  const submitButton = form.querySelector('[type="submit"]');
+  if (submitButton?.disabled) return;
+  if (submitButton) submitButton.disabled = true;
   try {
     const { error } = await supabaseClient.auth.signInWithPassword({ email: form.elements.email.value, password: form.elements.password.value });
     if (error) {
@@ -50,6 +66,8 @@ document.querySelector('#login-form').addEventListener('submit', async (event) =
   } catch (error) {
     console.error(error);
     errorElement.textContent = 'No se pudo conectar al servicio de acceso. Revisa tu conexión e inténtalo de nuevo.';
+  } finally {
+    if (submitButton) submitButton.disabled = false;
   }
 });
 

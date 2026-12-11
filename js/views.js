@@ -58,6 +58,13 @@ function switchView(view, { focus = true } = {}) {
   if (viewLabel) viewLabel.textContent = viewLabels[view];
   document.title = `${viewLabels[view]} · CHAO · Comida Asiática`;
   if (view === 'inicio') {
+    // Inicio es "Servicio de hoy": si en Pedidos se eligió otra fecha, vuelve a hoy.
+    const today = getBoliviaDateValue();
+    if (selectedOrdersDate && selectedOrdersDate !== today) {
+      selectedOrdersDate = today;
+      updateCurrentDate();
+      if (typeof loadOrders === 'function') loadOrders();
+    }
     if (typeof renderHomeOrders === 'function') renderHomeOrders();
     if (typeof updateMetric === 'function') updateMetric();
   } else if (view === 'pedidos') {
