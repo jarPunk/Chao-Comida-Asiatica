@@ -1314,3 +1314,124 @@ html {
   min-height: 40px;
   white-space: nowrap;
 }
+
+/* ---------- Buscador de cliente del pedido ---------- */
+:root[data-theme] #order-modal .client-results {
+  max-height: 260px;
+  padding: 6px;
+  gap: 4px;
+}
+:root[data-theme] #order-modal .client-results .client-option {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 40px 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-theme] #order-modal .client-results .client-option strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+:root[data-theme] #order-modal .client-results .client-option small {
+  font-size: 12px;
+  color: var(--muted);
+}
+:root[data-theme] #order-modal .client-results mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: var(--warning-surface, #fff1c2);
+  color: inherit;
+  font-weight: 800;
+}
+:root[data-theme="dark"] #order-modal .client-results mark { background: rgb(255 207 77 / 28%); }
+:root[data-theme] #order-modal .client-results .client-option.is-active {
+  border-color: var(--control-line, var(--line));
+  background: var(--paper-subtle);
+}
+@media (hover: hover) {
+  :root[data-theme] #order-modal .client-results .client-option:hover { background: var(--paper-subtle); }
+}
+:root[data-theme] #order-modal .client-results .client-option.is-selected {
+  border-color: var(--success-line);
+  background: var(--success-surface);
+}
+:root[data-theme] #order-modal .client-results .client-option.is-selected strong { color: var(--success-ink); }
+:root[data-theme] #order-modal .client-option-check {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: var(--success-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+:root[data-theme] #order-modal .client-results-empty,
+:root[data-theme] #order-modal .client-results-note {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+:root[data-theme] #order-modal .client-results .client-option-new strong { color: var(--coral-dark, var(--coral)); }
+
+/* El cliente elegido queda a la vista: "Pedido para …". */
+:root[data-theme] #order-modal .client-picker.has-client > [data-client-search] {
+  border-color: var(--success-line);
+  font-weight: 700;
+}
+:root[data-theme] #order-modal .client-selection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--success-line);
+  border-radius: 12px;
+  background: var(--success-surface);
+  color: var(--success-ink);
+}
+:root[data-theme] #order-modal .client-selection[hidden] { display: none; }
+:root[data-theme] #order-modal .client-selection-check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--success-ink);
+  color: var(--success-surface);
+  font-weight: 800;
+}
+:root[data-theme] #order-modal .client-selection-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+  font-size: 12px;
+}
+:root[data-theme] #order-modal .client-selection-text strong {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-theme] #order-modal .client-selection-text small:empty { display: none; }
+:root[data-theme] #order-modal .client-selection-change {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--success-line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}

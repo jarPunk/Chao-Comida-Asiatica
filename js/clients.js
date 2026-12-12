@@ -55,16 +55,140 @@ async function loadClients() {
   }
 }
 
+/* ---------- Buscador de cliente del pedido ---------- */
+const clientPickerLimit = 40;
+
+function clientDisplayName(client) {
+  return `${client?.nombres || ''} ${client?.apellidos || ''}`.replace(/\s+/g, ' ').trim();
+}
+
+function clientSearchTokens(value) {
+  return normalizeClientSearch(value).split(/\s+/).filter(Boolean);
+}
+
+// Nombre del cliente elegido para el pedido ('' si es cliente ocasional).
+function selectedClientName(picker) {
+  const id = picker?.querySelector('[name="cliente_id"]')?.value;
+  if (!id) return '';
+  const client = clients.find((item) => String(item.id) === String(id));
+  return client ? clientDisplayName(client) : (picker.dataset.selectedName || '');
+}
+
+// Cada palabra buscada debe coincidir con el inicio de un nombre o apellido, o con parte del celular.
+function clientPickerMatch(client, tokens) {
+  if (!tokens.length) return { score: 3 };
+  const nameWords = clientSearchTokens(client.nombres);
+  const surnameWords = clientSearchTokens(client.apellidos);
+  const phone = String(client.telefono || '').replace(/\D/g, '');
+  let score = 2;
+  for (const [index, token] of tokens.entries()) {
+    const digits = token.replace(/\D/g, '');
+    const inSurname = surnameWords.some((word) => word.startsWith(token));
+    const inName = nameWords.some((word) => word.startsWith(token));
+    const inPhone = digits.length >= 2 && digits === token && phone.includes(digits);
+    if (!inSurname && !inName && !inPhone) return null;
+    if (index === 0) score = inSurname ? 0 : inName ? 1 : 2;
+  }
+  return { score };
+}
+
+// Resalta en <mark> el inicio de cada palabra que coincide con lo buscado.
+function highlightClientText(text, tokens, { phone = false } = {}) {
+  const source = String(text || '');
+  if (!tokens.length || !source) return menuEscape(source);
+  if (phone) {
+    const digits = tokens.map((token) => token.replace(/\D/g, '')).filter((token) => token.length >= 2 && tokens.includes(token));
+    const target = digits.find((token) => source.includes(token));
+    if (!target) return menuEscape(source);
+    const at = source.indexOf(target);
+    return `${menuEscape(source.slice(0, at))}<mark>${menuEscape(target)}</mark>${menuEscape(source.slice(at + target.length))}`;
+  }
+  return source.split(/(\s+)/).map((word) => {
+    const normalized = normalizeClientSearch(word);
+    const token = tokens.filter((item) => normalized.startsWith(item)).sort((a, b) => b.length - a.length)[0];
+    if (!token) return menuEscape(word);
+    // La normalización quita tildes sin cambiar la cantidad de letras base, así que se corta por posición.
+    let cut = 0;
+    let seen = 0;
+    for (const char of word) {
+      if (seen >= token.length) break;
+      cut += char.length;
+      seen += normalizeClientSearch(char).length;
+    }
+    return `<mark>${menuEscape(word.slice(0, cut))}</mark>${menuEscape(word.slice(cut))}`;
+  }).join('');
+}
+
+function renderClientResults(picker) {
+  const results = picker?.querySelector('.client-results');
+  if (!results) return;
+  const search = picker.querySelector('[data-client-search]');
+  const selectedId = picker.querySelector('[name="cliente_id"]').value;
+  const selectedName = selectedClientName(picker);
+  // Si el texto es el del cliente ya elegido, se muestra toda la lista con ese cliente marcado.
+  const showingSelection = selectedId && normalizeClientSearch(search.value) === normalizeClientSearch(selectedName);
+  const tokens = showingSelection ? [] : clientSearchTokens(search.value);
+  const matches = clients
+    .filter((client) => client.activo || String(client.id) === String(selectedId))
+    .map((client) => ({ client, match: clientPickerMatch(client, tokens) }))
+    .filter((entry) => entry.match)
+    // El cliente ya elegido va primero para que siempre se vea marcado.
+    .sort((a, b) => (String(b.client.id) === String(selectedId)) - (String(a.client.id) === String(selectedId))
+      || a.match.score - b.match.score
+      || normalizeClientSearch(a.client.apellidos).localeCompare(normalizeClientSearch(b.client.apellidos))
+      || normalizeClientSearch(a.client.nombres).localeCompare(normalizeClientSearch(b.client.nombres)));
+  const visible = matches.slice(0, clientPickerLimit);
+  const option = (id, inner, isSelected) => `<button type="button" role="option" class="client-option${isSelected ? ' is-selected' : ''}" data-client-id="${menuEscape(id)}" aria-selected="${isSelected}">${inner}${isSelected ? '<span class="client-option-check" aria-hidden="true">✓</span>' : ''}</button>`;
+  let html = tokens.length ? '' : option('', '<strong>Cliente ocasional</strong><small>Sin registrar cliente</small>', !selectedId);
+  html += visible.map(({ client }) => option(
+    client.id,
+    `<strong>${highlightClientText(client.nombres, tokens)} ${highlightClientText(client.apellidos, tokens)}</strong><small>${client.telefono ? highlightClientText(client.telefono, tokens, { phone: true }) : 'Sin celular registrado'}</small>`,
+    String(client.id) === String(selectedId)
+  )).join('');
+  if (matches.length > visible.length) html += `<p class="client-results-note">${matches.length - visible.length} clientes más: escribe más letras para encontrarlo.</p>`;
+  if (tokens.length && !matches.length) {
+    html = `<p class="client-results-empty">No hay clientes que coincidan con “${menuEscape(search.value.trim())}”.</p><button type="button" class="client-option client-option-new" data-quick-client data-quick-client-prefill="${menuEscape(search.value.trim())}"><strong>＋ Registrar a “${menuEscape(search.value.trim())}”</strong><small>Se guarda y queda elegido en este pedido</small></button>`;
+  }
+  results.innerHTML = html;
+  results.dataset.activeIndex = '-1';
+}
+
 function renderClientPicker() {
   const picker = document.querySelector('[data-client-picker]');
   if (!picker) return;
-  picker.querySelector('.client-results').innerHTML = '<button type="button" data-client-id="">Cliente ocasional</button>' + clients.filter((client) => client.activo).map((client) => `<button type="button" data-client-id="${menuEscape(client.id)}"><strong>${menuEscape(client.nombres)} ${menuEscape(client.apellidos)}</strong><small>${menuEscape(client.telefono || 'Sin celular registrado')}</small></button>`).join('');
+  syncClientClear(picker);
 }
 
+// Mantiene a la vista quién es el cliente del pedido.
 function syncClientClear(picker) {
-  const search = picker?.querySelector('[data-client-search]');
-  const clear = picker?.querySelector('[data-client-clear]');
+  if (!picker) return;
+  const search = picker.querySelector('[data-client-search]');
+  const clear = picker.querySelector('[data-client-clear]');
+  const id = picker.querySelector('[name="cliente_id"]')?.value || '';
+  const client = clients.find((item) => String(item.id) === String(id));
+  if (!id) delete picker.dataset.selectedName;
+  else if (!client && search?.value) picker.dataset.selectedName = search.value;
   if (search && clear) clear.hidden = !search.value;
+  picker.classList.toggle('has-client', Boolean(id));
+  const selection = picker.parentElement?.querySelector('[data-client-selection]');
+  if (selection) {
+    selection.hidden = !id;
+    if (id) {
+      selection.querySelector('strong').textContent = client ? clientDisplayName(client) : (picker.dataset.selectedName || 'Cliente registrado');
+      selection.querySelector('small').textContent = client?.telefono ? `Cel. ${client.telefono}` : '';
+    }
+  }
+  renderClientResults(picker);
+}
+
+function chooseOrderClient(picker, clientId) {
+  const search = picker.querySelector('[data-client-search]');
+  const client = clients.find((item) => String(item.id) === String(clientId));
+  picker.querySelector('[name="cliente_id"]').value = clientId || '';
+  search.value = clientId ? (client ? clientDisplayName(client) : search.value) : '';
+  picker.querySelector('.client-results').classList.remove('open');
+  syncClientClear(picker);
+  updateOrderDetailsSummary();
 }
 
 function setupClientSearch() {
@@ -75,43 +199,86 @@ function setupClientSearch() {
   const picker = document.createElement('div');
   picker.dataset.clientPicker = 'true';
   picker.className = 'client-picker';
-  picker.innerHTML = '<input id="order-client-search" name="client_search" type="search" data-client-search placeholder="Ej. María Pérez" autocomplete="off" /><button type="button" class="client-clear" data-client-clear aria-label="Limpiar búsqueda" hidden>×</button><input type="hidden" name="cliente_id" value="" /><div class="client-results"></div>';
+  picker.innerHTML = '<input id="order-client-search" name="client_search" type="search" data-client-search placeholder="Nombre, apellido o celular" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="order-client-results" aria-autocomplete="list" enterkeyhint="search" /><button type="button" class="client-clear" data-client-clear aria-label="Quitar cliente" hidden>×</button><input type="hidden" name="cliente_id" value="" /><div class="client-results" id="order-client-results" role="listbox" aria-label="Clientes"></div>';
   const clientField = document.createElement('div');
   clientField.className = 'order-client-field';
   const label = document.createElement('label');
   label.htmlFor = 'order-client-search';
-  label.textContent = 'Buscar cliente por nombre o celular';
-  clientField.append(label, picker);
+  label.textContent = 'Buscar cliente por nombre, apellido o celular';
+  const selection = document.createElement('div');
+  selection.className = 'client-selection';
+  selection.dataset.clientSelection = 'true';
+  selection.hidden = true;
+  selection.setAttribute('role', 'status');
+  selection.innerHTML = '<span class="client-selection-check" aria-hidden="true">✓</span><span class="client-selection-text"><span>Pedido para</span><strong></strong><small></small></span><button type="button" class="client-selection-change" data-client-clear-selection>Cambiar</button>';
+  clientField.append(label, picker, selection);
   clientLabel.replaceWith(clientField);
   const search = picker.querySelector('[data-client-search]');
-  const clear = picker.querySelector('[data-client-clear]');
-  search.addEventListener('focus', () => picker.querySelector('.client-results').classList.add('open'));
-  search.addEventListener('input', (event) => {
-    const term = normalizeClientSearch(event.target.value);
-    picker.querySelector('.client-results').classList.add('open');
-    picker.querySelectorAll('.client-results button').forEach((button) => { button.hidden = Boolean(term) && !normalizeClientSearch(button.textContent).includes(term); });
-    syncClientClear(picker);
-  });
-  clear.addEventListener('click', () => {
-    search.value = '';
-    picker.querySelector('[name="cliente_id"]').value = '';
-    picker.querySelectorAll('.client-results button').forEach((button) => { button.hidden = false; });
-    picker.querySelector('.client-results').classList.add('open');
+  const results = picker.querySelector('.client-results');
+  const setOpen = (open) => {
+    results.classList.toggle('open', open);
+    search.setAttribute('aria-expanded', String(open));
+  };
+  const options = () => [...results.querySelectorAll('[data-client-id], [data-quick-client]')];
+  const setActive = (index) => {
+    const list = options();
+    list.forEach((item, i) => item.classList.toggle('is-active', i === index));
+    results.dataset.activeIndex = String(index);
+    list[index]?.scrollIntoView({ block: 'nearest' });
+  };
+  const resetSelection = () => {
+    chooseOrderClient(picker, '');
+    setOpen(true);
     search.focus();
-    syncClientClear(picker);
-    updateOrderDetailsSummary();
+  };
+
+  // Con un cliente ya elegido, la lista no se abre sola (taparía "Pedido para…"); se abre al escribir o con "Cambiar".
+  search.addEventListener('focus', () => {
+    renderClientResults(picker);
+    setOpen(!picker.querySelector('[name="cliente_id"]').value);
   });
-  picker.querySelector('.client-results').addEventListener('click', (event) => {
-    const option = event.target.closest('[data-client-id]');
-    if (!option) return;
-    picker.querySelector('[name="cliente_id"]').value = option.dataset.clientId;
-    search.value = option.dataset.clientId ? option.querySelector('strong').textContent : '';
-    picker.querySelector('.client-results').classList.remove('open');
+  search.addEventListener('click', () => setOpen(true));
+  search.addEventListener('input', () => {
+    // Si se cambia el texto, el cliente elegido antes deja de estar asignado al pedido.
+    const hidden = picker.querySelector('[name="cliente_id"]');
+    if (hidden.value && normalizeClientSearch(search.value) !== normalizeClientSearch(selectedClientName(picker))) {
+      hidden.value = '';
+      updateOrderDetailsSummary();
+    }
     syncClientClear(picker);
-    updateOrderDetailsSummary();
+    setOpen(true);
+    if (clientSearchTokens(search.value).length) setActive(0);
   });
-  if (!picker.querySelector('[data-quick-client]')) picker.insertAdjacentHTML('beforeend', '<button type="button" class="secondary-button quick-client-button" data-quick-client>＋ Nuevo cliente</button>');
-  renderClientPicker();
+  search.addEventListener('keydown', (event) => {
+    const list = options();
+    const current = Number(results.dataset.activeIndex || -1);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpen(true);
+      if (!list.length) return;
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      setActive((current + step + list.length) % list.length);
+    } else if (event.key === 'Enter') {
+      // Enter elige el cliente resaltado; nunca envía el pedido desde el buscador.
+      event.preventDefault();
+      const target = list[current >= 0 ? current : 0];
+      if (results.classList.contains('open') && target) target.click();
+    }
+  });
+  picker.querySelector('[data-client-clear]').addEventListener('click', resetSelection);
+  selection.querySelector('[data-client-clear-selection]').addEventListener('click', resetSelection);
+  results.addEventListener('mousedown', (event) => event.preventDefault()); // Mantiene el foco en el buscador.
+  results.addEventListener('click', (event) => {
+    const optionButton = event.target.closest('[data-client-id]');
+    if (!optionButton) return;
+    chooseOrderClient(picker, optionButton.dataset.clientId);
+    setOpen(false);
+  });
+  document.addEventListener('click', (event) => {
+    if (!picker.contains(event.target) && !selection.contains(event.target)) setOpen(false);
+  });
+  if (!picker.querySelector('[data-quick-client]:not(.client-option)')) picker.insertAdjacentHTML('beforeend', '<button type="button" class="secondary-button quick-client-button" data-quick-client>＋ Nuevo cliente</button>');
+  syncClientClear(picker);
 }
 
 function formatClientDate(value) {

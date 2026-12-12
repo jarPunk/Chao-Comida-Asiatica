@@ -103,6 +103,15 @@ document.addEventListener('change', () => {
 document.addEventListener('keydown', (event) => {
   if (!activeDialog) return;
   if (event.key === 'Escape') {
+    // Con la lista de clientes abierta, Escape solo cierra la lista.
+    const openResults = activeDialog.querySelector('.client-results.open');
+    if (openResults && event.target.closest?.('[data-client-picker]')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openResults.classList.remove('open');
+      activeDialog.querySelector('[data-client-search]')?.setAttribute('aria-expanded', 'false');
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
     hideDialog(activeDialog.id);

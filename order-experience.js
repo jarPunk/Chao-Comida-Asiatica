@@ -161,10 +161,24 @@ document.addEventListener('click', event => {
     input.value = orderQuantity(Number(input.value) + Number(step.dataset.quantityStep));
     updateEditableOrderItem(item);
   }
-  if (event.target.closest('[data-quick-client]')) {
-    document.querySelector('#quick-client-form').reset();
+  const quickClient = event.target.closest('[data-quick-client]');
+  if (quickClient) {
+    const quickForm = document.querySelector('#quick-client-form');
+    quickForm.reset();
     document.querySelector('#quick-client-error').textContent = '';
+    // Si viene del buscador, se aprovecha lo escrito: celular, o nombre + apellidos.
+    const prefill = (quickClient.dataset.quickClientPrefill || '').trim();
+    if (prefill) {
+      if (/^[\d\s+-]+$/.test(prefill)) quickForm.elements.telefono.value = prefill;
+      else {
+        const [first, ...rest] = prefill.split(/\s+/);
+        quickForm.elements.nombres.value = first;
+        quickForm.elements.apellidos.value = rest.join(' ');
+      }
+    }
     showDialog('quick-client-modal', { nested: true });
+    const firstEmpty = [...quickForm.querySelectorAll('input')].find((input) => !input.value);
+    (firstEmpty || quickForm.elements.nombres).focus({ preventScroll: true });
   }
 });
 document.addEventListener('input', event => {
@@ -229,8 +243,8 @@ document.addEventListener('submit', async event => {
 function updateOrderDetailsSummary() {
   const form = document.querySelector('#order-form');
   if (!form?.querySelector('[data-order-summary]')) return;
-  const client = clients.find(c => String(c.id) === form.elements.cliente_id?.value);
-  const name = client ? `${client.nombres} ${client.apellidos}`.trim() : 'Cliente ocasional';
+  const picker = form.querySelector('[data-client-picker]');
+  const name = (picker && selectedClientName(picker)) || (form.elements.cliente_id?.value ? 'Cliente registrado' : 'Cliente ocasional');
   form.querySelector('[data-order-summary]').textContent = `${name} · ${form.elements.tipo_pedido.value}${form.elements.pagado.checked ? ' · Pagado' : ''}`;
   form.querySelector('[data-notes-summary]').textContent = form.querySelector('textarea').value.trim() ? 'Con indicaciones' : 'Opcional';
 }
